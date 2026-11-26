@@ -16,7 +16,7 @@ interface TvMazeApi {
     @GET("search/shows")
     suspend fun searchShows(@Query("q") query: String): List<SearchResultDto>
 
-    /** Melhor resultado para um nome (usado no leque de favoritas do topo). */
+    /** Melhor resultado para um nome (usado no carrossel de favoritas do topo). */
     @GET("singlesearch/shows")
     suspend fun singleSearch(@Query("q") name: String): ShowDto
 

@@ -85,7 +85,7 @@ fun ArrowOutIcon(color: Color) {
 enum class ArrowDir { Left, Right, Back }
 
 /**
- * Botão redondo de seta (← → do leque e o voltar do detalhe).
+ * Botão redondo de seta (← → do carrossel e o voltar do detalhe).
  * O círculo visível tem 36-44dp, mas a área de toque é 48dp.
  */
 @Composable

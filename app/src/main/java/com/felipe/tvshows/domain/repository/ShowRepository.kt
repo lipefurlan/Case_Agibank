@@ -15,7 +15,7 @@ interface ShowRepository {
     suspend fun searchShows(query: String): List<Show>
 
     /**
-     * Séries favoritas do autor, buscadas pelo nome (easter egg do leque do topo).
+     * Séries favoritas do autor, buscadas pelo nome (easter egg do carrossel do topo).
      * Nunca lança exceção: as que falharem simplesmente ficam de fora.
      */
     suspend fun getFavorites(names: List<String>): List<Show>

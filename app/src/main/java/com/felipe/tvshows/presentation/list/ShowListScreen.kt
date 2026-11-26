@@ -171,6 +171,7 @@ fun ShowListScreen(
                 ShowGrid(
                     shows = state.shows,
                     fanShows = favorites.ifEmpty { state.shows },
+                    fanLabel = stringResource(if (favorites.isEmpty()) R.string.list_hero_featured else R.string.list_hero_favorites),
                     animate = !introPlayed,
                     onOpenShow = onOpenShow,
                 )
@@ -212,11 +213,12 @@ private fun AppBar(
     }
 }
 
-/** Grade de 2 colunas. O leque e o rótulo "Todas as séries" entram como itens de largura total. */
+/** Grade de 2 colunas. O carrossel do topo e o rótulo "Todas as séries" entram como itens de largura total. */
 @Composable
 private fun ShowGrid(
     shows: List<Show>,
     fanShows: List<Show>,
+    fanLabel: String,
     animate: Boolean,
     onOpenShow: (Show, Rect?) -> Unit,
 ) {
@@ -231,7 +233,7 @@ private fun ShowGrid(
         modifier = Modifier.fillMaxSize(),
     ) {
         item(span = { GridItemSpan(maxLineSpan) }, key = "fan", contentType = "fan") {
-            PosterFan(shows = fanShows, onOpenShow = onOpenShow)
+            HeroCarousel(shows = fanShows, label = fanLabel, onOpenShow = onOpenShow)
         }
         item(span = { GridItemSpan(maxLineSpan) }, key = "label", contentType = "label") {
             Text(stringResource(R.string.list_all_shows).uppercase(), style = Series.type.label)
@@ -281,18 +283,16 @@ private fun ShowCard(show: Show, onOpen: (Show, Rect?) -> Unit, modifier: Modifi
     }
 }
 
-/** Esqueleto do carregamento: um pôster no lugar do leque e 6 cards pulsando. */
+/** Esqueleto do carregamento: o cartão do carrossel e 4 cards pulsando. */
 @Composable
 private fun LoadingGrid() {
     val c = Series.colors
     val alpha = pulse()
     Column(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxWidth().height(232.dp).padding(top = 22.dp), contentAlignment = androidx.compose.ui.Alignment.TopCenter) {
-            Box(
-                Modifier.width(132.dp).aspectRatio(POSTER_RATIO).alpha(alpha)
-                    .background(c.hatch, RoundedCornerShape(16.dp)),
-            )
-        }
+        Box(
+            Modifier.padding(start = 18.dp, end = 18.dp, top = 6.dp).fillMaxWidth().height(318.dp)
+                .alpha(alpha).background(c.hatch, RoundedCornerShape(24.dp)),
+        )
         Column(Modifier.padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             repeat(2) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
