@@ -23,6 +23,26 @@ class GetShowExtrasUseCase(private val repository: ShowRepository) {
     suspend operator fun invoke(id: Int): ShowExtras = repository.getShowExtras(id)
 }
 
+/**
+ * "Parecidas com esta": regra de negócio de verdade, por isso mora no caso de uso.
+ * Pega as séries já carregadas, fica com as que dividem pelo menos um gênero e ordena por
+ * quantos gêneros em comum (depois pela nota). Não faz chamada de rede.
+ */
+class GetSimilarShowsUseCase(private val repository: ShowRepository) {
+    suspend operator fun invoke(show: Show, limit: Int = 6): List<Show> {
+        if (show.genres.isEmpty()) return emptyList()
+        return repository.cachedShows()
+            .asSequence()
+            .filter { it.id != show.id }
+            .map { it to it.genres.count { genre -> genre in show.genres } }
+            .filter { (_, shared) -> shared > 0 }
+            .sortedWith(compareByDescending<Pair<Show, Int>> { it.second }.thenByDescending { it.first.rating ?: 0.0 })
+            .map { it.first }
+            .take(limit)
+            .toList()
+    }
+}
+
 /** Easter egg: as séries favoritas do autor no leque do topo. */
 class GetFavoriteShowsUseCase(private val repository: ShowRepository) {
     suspend operator fun invoke(): List<Show> = repository.getFavorites(FAVORITES)
