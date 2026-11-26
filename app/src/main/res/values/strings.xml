@@ -16,6 +16,8 @@
     <string name="list_previous">Série anterior</string>
     <string name="list_next">Próxima série</string>
     <string name="list_open_show">Abrir %1$s</string>
+    <string name="list_search_hint">Buscar série pelo nome</string>
+    <string name="list_search_clear">Limpar busca</string>
 
     <!-- Estados -->
     <string name="state_error_tag_network">Sem conexão</string>

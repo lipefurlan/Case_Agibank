@@ -16,6 +16,8 @@
     <string name="list_previous">Previous show</string>
     <string name="list_next">Next show</string>
     <string name="list_open_show">Open %1$s</string>
+    <string name="list_search_hint">Search shows by name</string>
+    <string name="list_search_clear">Clear search</string>
 
     <!-- States -->
     <string name="state_error_tag_network">No connection</string>
