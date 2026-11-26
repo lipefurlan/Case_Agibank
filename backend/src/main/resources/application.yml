@@ -1,0 +1,40 @@
+server:
+  port: ${PORT:8080}            # o Railway injeta PORT
+
+spring:
+  application:
+    name: agibank-case-backend
+  datasource:
+    # Sem DATABASE_URL, roda com um H2 em memória (modo Postgres): zero setup local.
+    url: jdbc:h2:mem:local;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate        # quem cria/altera tabela é o Flyway, o Hibernate só confere
+  flyway:
+    enabled: true
+  jackson:
+    property-naming-strategy: SNAKE_CASE   # contrato com o app é snake_case
+    default-property-inclusion: always
+
+app:
+  anthropic:
+    api-key: ${ANTHROPIC_API_KEY:}
+    model: ${ANTHROPIC_MODEL:claude-haiku-5-5}
+    cache-ttl: 24h
+  limits:
+    ai-per-device-per-day: ${AI_DAILY_LIMIT_PER_DEVICE:20}
+    ai-per-ip-per-day: ${AI_DAILY_LIMIT_PER_IP:60}
+    ai-global-per-day: ${AI_DAILY_LIMIT_GLOBAL:1000}
+    review-writes-per-minute: ${REVIEWS_WRITES_PER_MINUTE:10}
+
+management:
+  endpoints:
+    web:
+      base-path: /              # health fica em /health (usado pelo Railway)
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
