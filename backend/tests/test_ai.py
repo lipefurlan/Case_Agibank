@@ -83,3 +83,29 @@ def test_normaliza_url_do_railway():
     assert normalize_database_url("postgresql://u:p@h:5432/db") == "postgresql+psycopg://u:p@h:5432/db"
     assert normalize_database_url("postgres://u:p@h/db") == "postgresql+psycopg://u:p@h/db"
     assert normalize_database_url("sqlite:///x.db") == "sqlite:///x.db"
+
+
+def test_limite_por_ip_mesmo_trocando_device(client, fake_ai):
+    # Simula alguém forjando um device id novo a cada chamada, sempre do mesmo IP
+    ip = {"X-Real-IP": "200.1.2.3"}
+    for i in range(5):  # limite por IP de teste = 5
+        h = {**headers(f"forjado-{i:04d}"), **ip}
+        assert client.post("/ai/insight", json={**SHOW, "show_id": i}, headers=h).status_code == 200
+    h = {**headers("forjado-9999"), **ip}
+    assert client.post("/ai/insight", json={**SHOW, "show_id": 99}, headers=h).status_code == 429
+
+
+def test_teto_global(client, fake_ai):
+    # 8 chamadas novas (teto global de teste) vindas de IPs e aparelhos diferentes
+    for i in range(8):
+        h = {**headers(f"device-{i:04d}"), "X-Real-IP": f"10.0.0.{i}"}
+        assert client.post("/ai/insight", json={**SHOW, "show_id": i}, headers=h).status_code == 200
+    h = {**headers("device-9999"), "X-Real-IP": "10.0.0.99"}
+    assert client.post("/ai/insight", json={**SHOW, "show_id": 99}, headers=h).status_code == 429
+
+
+def test_limita_tamanho_da_entrada(client):
+    big = {**SHOW, "summary": "x" * 3001}
+    assert client.post("/ai/insight", json=big, headers=headers()).status_code == 422
+    many = {**SHOW, "genres": ["g"] * 11}
+    assert client.post("/ai/insight", json=many, headers=headers()).status_code == 422

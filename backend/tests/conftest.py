@@ -11,6 +11,8 @@ _tmp = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
 os.environ["DATABASE_URL"] = f"sqlite:///{_tmp.name}"
 os.environ["ANTHROPIC_API_KEY"] = ""
 os.environ["AI_DAILY_LIMIT_PER_DEVICE"] = "3"
+os.environ["AI_DAILY_LIMIT_PER_IP"] = "5"
+os.environ["AI_DAILY_LIMIT_GLOBAL"] = "8"
 os.environ["REVIEWS_WRITES_PER_MINUTE"] = "5"
 
 import pytest  # noqa: E402
@@ -57,8 +59,7 @@ def fake_ai():
 def client(fake_ai):
     # Estado limpo a cada teste: banco, cache e limites
     Base.metadata.drop_all(bind=engine)
-    ai_router.cache.clear()
-    ai_router.quota.reset()
+    ai_router.reset_limits()
     reviews_router.write_limiter.reset()
     with TestClient(app) as c:  # o `with` roda o lifespan (cria as tabelas)
         yield c
