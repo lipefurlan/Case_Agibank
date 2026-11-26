@@ -70,6 +70,10 @@ android {
         unitTests.isReturnDefaultValues = true
         // O teste de UI (Robolectric) precisa enxergar os recursos: strings, fontes, cores.
         unitTests.isIncludeAndroidResources = true
+        unitTests.all {
+            it.systemProperty("roborazzi.test.record", "true")
+            it.systemProperty("screenshots.enabled", System.getenv("SCREENSHOTS") ?: "false")
+        }
     }
 }
 
@@ -108,5 +112,8 @@ dependencies {
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    testImplementation(libs.coil.test)
     debugImplementation(libs.compose.ui.test.manifest)
 }
