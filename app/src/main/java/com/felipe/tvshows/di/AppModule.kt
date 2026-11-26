@@ -6,11 +6,13 @@ import com.felipe.tvshows.data.repository.ShowRepositoryImpl
 import com.felipe.tvshows.domain.repository.ShowRepository
 import com.felipe.tvshows.domain.usecase.GetShowUseCase
 import com.felipe.tvshows.domain.usecase.SearchShowsUseCase
+import com.felipe.tvshows.presentation.list.ShowListViewModel
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import org.koin.core.module.Module
+import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
@@ -20,6 +22,7 @@ import java.util.concurrent.TimeUnit
  * Koin = injeção de dependência, como o @Configuration + @Bean do Spring, só que sem anotação.
  *   single { }    -> um objeto só para o app inteiro (singleton, como um @Bean padrão)
  *   factory { }   -> um objeto novo a cada pedido
+ *   viewModel { } -> um ViewModel por tela, que o Android guarda durante a rotação
  *   get()         -> "me dá a dependência desse tipo" (como o @Autowired)
  */
 
@@ -56,4 +59,8 @@ val repositoryModule = module {
     factory { GetShowUseCase(get()) }
 }
 
-val appModules: List<Module> = listOf(networkModule, repositoryModule)
+val viewModelModule = module {
+    viewModel { ShowListViewModel(get()) }
+}
+
+val appModules: List<Module> = listOf(networkModule, repositoryModule, viewModelModule)
