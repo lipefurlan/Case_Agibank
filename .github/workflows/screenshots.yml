@@ -35,6 +35,6 @@ jobs:
           git rm -rq --cached . 
           git clean -fdq -e app/build
           cp /tmp/out/*.png . 2>/dev/null || echo "sem prints" > EMPTY.txt
-          git add *.png EMPTY.txt 2>/dev/null || true
+          git add -f -- *.png 2>/dev/null || git add -f EMPTY.txt
           git commit -qm "prints das telas"
           git push -f origin chore/screenshots-out
