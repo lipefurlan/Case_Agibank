@@ -1,5 +1,6 @@
 package com.felipe.tvshows.presentation.detail
 
+import com.felipe.tvshows.domain.model.ErrorKind
 import com.felipe.tvshows.domain.repository.ShowRepository
 import com.felipe.tvshows.domain.usecase.GetShowUseCase
 import com.felipe.tvshows.testutil.MainDispatcherRule
@@ -11,6 +12,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.io.IOException
 
 class ShowDetailViewModelTest {
 
@@ -40,5 +42,22 @@ class ShowDetailViewModelTest {
         val state = viewModel().uiState.value as ShowDetailUiState.Success
 
         assertTrue(state.paragraphs.isEmpty())
+    }
+
+    @Test
+    fun `erro ao buscar a serie emite Error`() = runTest {
+        coEvery { showRepository.getShow(any()) } throws IOException()
+
+        assertEquals(ShowDetailUiState.Error(ErrorKind.NETWORK), viewModel().uiState.value)
+    }
+
+    @Test
+    fun `retry depois do erro mostra a serie`() = runTest {
+        coEvery { showRepository.getShow(1) } throws IOException() andThen show(1)
+
+        val vm = viewModel()
+        vm.retry()
+
+        assertTrue(vm.uiState.value is ShowDetailUiState.Success)
     }
 }
