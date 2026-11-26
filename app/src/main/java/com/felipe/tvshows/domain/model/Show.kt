@@ -17,5 +17,12 @@ data class Show(
     val premieredYear: String? = null,
     val language: String? = null,
     val rating: Double? = null,
+    val streamingOptions: List<StreamingOption> = emptyList(),
+)
+
+/** Um lugar onde a série pode ser assistida (canal web ou emissora) e o link para abrir. */
+data class StreamingOption(
+    val name: String,
+    val url: String,
 )
 
