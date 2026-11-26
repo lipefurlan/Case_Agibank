@@ -111,7 +111,7 @@ class AiService:
         try:
             response = await client.messages.create(
                 model=self.model,
-                max_tokens=2000,
+                max_tokens=800,  # teto baixo: resposta curta e custo previsível
                 # effort "low": pergunta simples, resposta curta, gasta menos tokens
                 output_config={"effort": "low"},
                 system=_INSIGHT_SYSTEM[show.language],
@@ -133,7 +133,7 @@ class AiService:
         try:
             response = await client.messages.parse(
                 model=self.model,
-                max_tokens=2000,
+                max_tokens=1200,
                 output_config={"effort": "low"},
                 output_format=_SimilarList,
                 system=_SIMILAR_SYSTEM[show.language],

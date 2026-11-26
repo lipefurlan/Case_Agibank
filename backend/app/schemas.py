@@ -5,7 +5,7 @@ serializa o que sai. Os campos estão em snake_case, que é o contrato
 combinado com o app.
 """
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -43,8 +43,8 @@ class ReviewsSummary(BaseModel):
 class ShowInfo(BaseModel):
     show_id: int
     name: str = Field(min_length=1, max_length=200)
-    summary: str | None = Field(default=None, max_length=4000, description="Sinopse já sem HTML")
-    genres: list[str] = Field(default_factory=list, max_length=10)
+    summary: str | None = Field(default=None, max_length=3000, description="Sinopse já sem HTML")
+    genres: list[Annotated[str, Field(max_length=40)]] = Field(default_factory=list, max_length=10)
     language: Literal["pt", "en"] = "pt"
 
 
