@@ -74,6 +74,21 @@ class ShowRepositoryImplTest {
         assertEquals("Dark", show.name)
     }
 
+    @Test
+    fun `elenco e episodios usam o embed e ficam em memoria`() = runTest {
+        server.enqueue(MockResponse().setBody(EMBED_JSON))
+
+        val extras = repository.getShowExtras(9551)
+        repository.getShowExtras(9551) // segunda vez: vem da memória
+
+        assertEquals("/shows/9551?embed[]=cast&embed[]=episodes", server.takeRequest().path)
+        assertEquals(1, server.requestCount)
+        assertEquals(listOf("Ken Barrie"), extras.cast.map { it.name })
+        assertEquals("Postman Pat", extras.cast.single().character)
+        assertEquals(3, extras.episodeCount)
+        assertEquals(2, extras.seasonCount)
+    }
+
     @Test(expected = HttpException::class)
     fun `erro 500 sobe como HttpException`() = runTest {
         server.enqueue(MockResponse().setResponseCode(500))
@@ -89,6 +104,13 @@ class ShowRepositoryImplTest {
                 "network":{"id":1,"name":"CBeebies","country":{"name":"UK"}},"webChannel":null,"extraField":"ignorado"}},
               {"score":0.5,"show":{"id":2,"name":"Sem Imagem","image":null,"summary":null,"genres":[]}}
             ]
+        """.trimIndent()
+
+        val EMBED_JSON = """
+            {"id":9551,"name":"Postman Pat","_embedded":{
+              "cast":[{"person":{"id":1,"name":"Ken Barrie","image":{"medium":"http://img/ken.jpg"}},
+                       "character":{"id":2,"name":"Postman Pat","image":null}}],
+              "episodes":[{"id":1,"season":1,"number":1},{"id":2,"season":1,"number":2},{"id":3,"season":2,"number":1}]}}
         """.trimIndent()
     }
 }

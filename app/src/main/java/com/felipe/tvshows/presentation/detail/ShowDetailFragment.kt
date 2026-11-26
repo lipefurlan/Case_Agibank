@@ -15,6 +15,7 @@ import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import com.felipe.tvshows.R
 import com.felipe.tvshows.presentation.common.LifecycleLogger
+import com.felipe.tvshows.presentation.common.Navigator
 import com.felipe.tvshows.presentation.theme.SeriesTheme
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.parameter.parametersOf
@@ -48,6 +49,8 @@ class ShowDetailFragment : Fragment() {
                         actions = DetailActions(
                             onBack = { requireActivity().onBackPressedDispatcher.onBackPressed() },
                             onOpenUrl = ::openInBrowser,
+                            // Parecidas: abre outro detalhe por cima (o voltar retorna a este).
+                            onOpenShow = { id -> (requireActivity() as Navigator).openShowDetail(id, null) },
                         ),
                     )
                 }

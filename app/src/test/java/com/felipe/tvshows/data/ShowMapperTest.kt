@@ -1,6 +1,12 @@
 package com.felipe.tvshows.data
 
 import com.felipe.tvshows.data.mapper.toDomain
+import com.felipe.tvshows.data.mapper.toExtras
+import com.felipe.tvshows.data.remote.dto.CastDto
+import com.felipe.tvshows.data.remote.dto.CharacterDto
+import com.felipe.tvshows.data.remote.dto.EmbeddedDto
+import com.felipe.tvshows.data.remote.dto.PersonDto
+import com.felipe.tvshows.data.remote.dto.ShowWithEmbedsDto
 import com.felipe.tvshows.data.remote.dto.ImageDto
 import com.felipe.tvshows.data.remote.dto.RatingDto
 import com.felipe.tvshows.data.remote.dto.ShowDto
@@ -50,5 +56,32 @@ class ShowMapperTest {
         val show = ShowDto(id = 1, name = "x", image = ImageDto(medium = "http://static.tvmaze.com/a.jpg")).toDomain()
 
         assertEquals("https://static.tvmaze.com/a.jpg", show.imageUrl)
+    }
+
+    @Test
+    fun `elenco usa a foto do personagem quando a pessoa nao tem`() {
+        val dto = ShowWithEmbedsDto(
+            id = 1,
+            embedded = EmbeddedDto(
+                cast = listOf(
+                    CastDto(PersonDto("Ana"), CharacterDto("Maria", ImageDto(medium = "http://img/maria.jpg"))),
+                    CastDto(PersonDto("Ana"), CharacterDto("Outra")), // mesma pessoa, dois papéis
+                ),
+            ),
+        )
+
+        val extras = dto.toExtras()
+
+        assertEquals(1, extras.cast.size)
+        assertEquals("https://img/maria.jpg", extras.cast.single().imageUrl)
+        assertEquals(0, extras.episodeCount)
+    }
+
+    @Test
+    fun `sem _embedded vira extras vazio`() {
+        val extras = ShowWithEmbedsDto(id = 1).toExtras()
+
+        assertTrue(extras.cast.isEmpty())
+        assertEquals(0, extras.seasonCount)
     }
 }

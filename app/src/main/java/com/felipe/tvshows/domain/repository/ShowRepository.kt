@@ -1,6 +1,7 @@
 package com.felipe.tvshows.domain.repository
 
 import com.felipe.tvshows.domain.model.Show
+import com.felipe.tvshows.domain.model.ShowExtras
 
 /**
  * Contrato do repositório (como uma interface de Service no Spring).
@@ -13,6 +14,18 @@ interface ShowRepository {
     /** Busca as séries pelo termo. Lança exceção em caso de falha de rede/servidor. */
     suspend fun searchShows(query: String): List<Show>
 
+    /**
+     * Séries favoritas do autor, buscadas pelo nome (easter egg do leque do topo).
+     * Nunca lança exceção: as que falharem simplesmente ficam de fora.
+     */
+    suspend fun getFavorites(names: List<String>): List<Show>
+
     /** Devolve uma série pelo id: primeiro da memória, senão da API. */
     suspend fun getShow(id: Int): Show
+
+    /** Elenco e episódios da série (uma chamada extra, guardada em memória depois). */
+    suspend fun getShowExtras(id: Int): ShowExtras
+
+    /** Séries que já estão em memória (da busca e das favoritas), para sugerir parecidas. */
+    suspend fun cachedShows(): List<Show>
 }

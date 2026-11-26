@@ -39,6 +39,7 @@ class ShowListScreenTest {
                 ShowListScreen(
                     state = ShowListUiState.Error(ErrorKind.NETWORK),
                     query = "postman",
+                    favorites = emptyList(),
                     onRetry = { retries++ },
                     onOpenShow = { _, _ -> },
                 )

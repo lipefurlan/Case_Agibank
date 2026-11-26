@@ -89,6 +89,7 @@ import kotlin.math.roundToInt
 data class DetailActions(
     val onBack: () -> Unit,
     val onOpenUrl: (url: String) -> Unit,
+    val onOpenShow: (showId: Int) -> Unit,
 )
 
 @Composable
@@ -98,6 +99,8 @@ fun ShowDetailRoute(
     actions: DetailActions,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val extras by viewModel.extras.collectAsStateWithLifecycle()
+    val similar by viewModel.similar.collectAsStateWithLifecycle()
 
     when (val s = state) {
         ShowDetailUiState.Loading -> Column(Modifier.fillMaxSize().background(Series.colors.sheet).statusBarsPadding()) {
@@ -125,6 +128,10 @@ fun ShowDetailRoute(
             paragraphs = s.paragraphs,
             startBounds = startBounds,
             actions = actions,
+            belowSummary = {
+                CastSection(extras)
+                SimilarSection(similar, onOpen = { actions.onOpenShow(it.id) })
+            },
         )
     }
 }
@@ -136,6 +143,7 @@ fun ShowDetailScreen(
     startBounds: Rect?,
     actions: DetailActions,
     extras: @Composable () -> Unit = {},
+    belowSummary: @Composable () -> Unit = {},
 ) {
     val c = Series.colors
     val density = LocalDensity.current
@@ -241,6 +249,9 @@ fun ShowDetailScreen(
                     extras()
                 }
                 Summary(paragraphs, Modifier.rise(480, animateEntrance))
+                Column(Modifier.rise(520, animateEntrance), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                    belowSummary()
+                }
                 PageLink(show.url, onOpen = { actions.onOpenUrl(show.url) }, modifier = Modifier.rise(560, animateEntrance))
                 Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
             }
