@@ -1,7 +1,6 @@
 package com.felipe.tvshows.data
 
 import com.felipe.tvshows.data.mapper.toDomain
-import com.felipe.tvshows.data.remote.dto.ChannelDto
 import com.felipe.tvshows.data.remote.dto.ImageDto
 import com.felipe.tvshows.data.remote.dto.RatingDto
 import com.felipe.tvshows.data.remote.dto.ShowDto
