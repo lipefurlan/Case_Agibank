@@ -43,4 +43,19 @@
     <string name="detail_no_browser">No app can open this link.</string>
     <string name="detail_poster">Poster of %1$s</string>
     <string name="detail_error_title">Could not open this show</string>
+
+    <!-- Cast, episodes and similar -->
+    <string name="detail_cast">Cast</string>
+    <string name="detail_cast_as">as %1$s</string>
+    <string name="detail_cast_as_a11y">%1$s, as %2$s</string>
+    <string name="detail_episodes_label">Episodes</string>
+    <plurals name="detail_episodes">
+        <item quantity="one">%d episode</item>
+        <item quantity="other">%d episodes</item>
+    </plurals>
+    <plurals name="detail_seasons">
+        <item quantity="one">%d season</item>
+        <item quantity="other">%d seasons</item>
+    </plurals>
+    <string name="detail_similar">Similar shows</string>
 </resources>
