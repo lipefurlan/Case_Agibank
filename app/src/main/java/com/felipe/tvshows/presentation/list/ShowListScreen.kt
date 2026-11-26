@@ -2,6 +2,24 @@ package com.felipe.tvshows.presentation.list
 
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -73,12 +91,17 @@ fun ShowListRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val favorites by viewModel.favorites.collectAsStateWithLifecycle()
+    val searchText by viewModel.query.collectAsStateWithLifecycle()
+    val searchedTerm by viewModel.searchedTerm.collectAsStateWithLifecycle()
     ShowListScreen(
         state = state,
         favorites = favorites,
-        query = viewModel.query,
+        query = searchedTerm,
         onRetry = viewModel::retry,
         onOpenShow = onOpenShow,
+        searchText = searchText,
+        onSearchTextChange = viewModel::onQueryChange,
+        onSearch = viewModel::searchNow,
     )
 }
 
@@ -89,6 +112,9 @@ fun ShowListScreen(
     query: String,
     onRetry: () -> Unit,
     onOpenShow: (Show, Rect?) -> Unit,
+    searchText: String = "",
+    onSearchTextChange: (String) -> Unit = {},
+    onSearch: () -> Unit = {},
 ) {
     val c = Series.colors
     // A animação de entrada (cards "sendo distribuídos") roda uma vez só.
@@ -106,6 +132,9 @@ fun ShowListScreen(
             query = query,
             loading = state is ShowListUiState.Loading,
             animateTitle = !introPlayed,
+            searchText = searchText,
+            onSearchTextChange = onSearchTextChange,
+            onSearch = onSearch,
         )
         // `when` sobre a sealed interface: o compilador garante que os 4 estados foram tratados.
         when (state) {
@@ -155,7 +184,15 @@ fun ShowListScreen(
 }
 
 @Composable
-private fun AppBar(count: String, query: String, loading: Boolean, animateTitle: Boolean) {
+private fun AppBar(
+    count: String,
+    query: String,
+    loading: Boolean,
+    animateTitle: Boolean,
+    searchText: String,
+    onSearchTextChange: (String) -> Unit,
+    onSearch: () -> Unit,
+) {
     val c = Series.colors
     Column(Modifier.fillMaxWidth().statusBarsPadding()) {
         Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 14.dp)) {
@@ -164,6 +201,12 @@ private fun AppBar(count: String, query: String, loading: Boolean, animateTitle:
                 Text(stringResource(R.string.list_query, query), style = Series.type.small, modifier = Modifier.weight(1f))
                 Text(count, style = Series.type.mono.copy(fontSize = 12.sp, color = c.muted))
             }
+            SearchField(
+                text = searchText,
+                onTextChange = onSearchTextChange,
+                onSearch = onSearch,
+                modifier = Modifier.padding(top = 12.dp),
+            )
         }
         HairlineProgress(active = loading)
     }
@@ -268,3 +311,73 @@ private fun LoadingGrid() {
     }
 }
 
+/**
+ * Campo de busca por nome, no estilo do app: pílula com linha fina, sem sombra.
+ * BasicTextField é o campo "cru" do Compose (como um <input> sem estilo); o visual fica todo aqui.
+ */
+@Composable
+private fun SearchField(
+    text: String,
+    onTextChange: (String) -> Unit,
+    onSearch: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val c = Series.colors
+    val keyboard = LocalSoftwareKeyboardController.current
+    val hint = stringResource(R.string.list_search_hint)
+    BasicTextField(
+        value = text,
+        onValueChange = onTextChange,
+        singleLine = true,
+        textStyle = Series.type.body.copy(color = c.ink),
+        cursorBrush = SolidColor(c.accent),
+        // Tecla "Buscar" do teclado: busca na hora e fecha o teclado.
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(onSearch = { onSearch(); keyboard?.hide() }),
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics { contentDescription = hint },
+        decorationBox = { inner ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .border(1.dp, c.line2, RoundedCornerShape(999.dp))
+                    .padding(start = 16.dp, end = 4.dp),
+            ) {
+                SearchIcon(c.muted)
+                Spacer(Modifier.width(10.dp))
+                Box(Modifier.weight(1f)) {
+                    if (text.isEmpty()) Text(hint, style = Series.type.body.copy(color = c.muted), maxLines = 1)
+                    inner()
+                }
+                if (text.isNotEmpty()) {
+                    val clear = stringResource(R.string.list_search_clear)
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .clickable(role = Role.Button, onClickLabel = clear) { onTextChange("") }
+                            .semantics { contentDescription = clear },
+                    ) {
+                        Text("✕", style = Series.type.small.copy(color = c.ink2))
+                    }
+                }
+            }
+        },
+    )
+}
+
+/** Lupa desenhada com 2 traços (círculo + cabo), como os outros ícones do app. */
+@Composable
+private fun SearchIcon(color: Color) {
+    Canvas(Modifier.size(16.dp)) {
+        val w = 1.5.dp.toPx()
+        val r = size.width * 0.34f
+        val center = Offset(size.width * 0.42f, size.height * 0.42f)
+        drawCircle(color, radius = r, center = center, style = Stroke(w))
+        drawLine(color, Offset(center.x + r * 0.72f, center.y + r * 0.72f), Offset(size.width * 0.95f, size.height * 0.95f), w, StrokeCap.Round)
+    }
+}
