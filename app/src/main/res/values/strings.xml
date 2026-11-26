@@ -30,4 +30,17 @@
     <string name="state_empty_title">Nenhuma série encontrada para “%1$s”</string>
     <string name="state_empty_body">A busca voltou sem resultados. Atualize para tentar de novo.</string>
     <string name="state_refresh">Atualizar</string>
+
+    <!-- Detalhe -->
+    <string name="detail_back">Voltar para a lista</string>
+    <string name="detail_premiered">Estreia</string>
+    <string name="detail_language">Idioma</string>
+    <string name="detail_rating">Nota</string>
+    <string name="detail_summary">Sinopse</string>
+    <string name="detail_no_summary">Sem descrição disponível.</string>
+    <string name="detail_page">Página no TVmaze</string>
+    <string name="detail_more_info">Mais informações</string>
+    <string name="detail_no_browser">Nenhum app consegue abrir este link.</string>
+    <string name="detail_poster">Pôster de %1$s</string>
+    <string name="detail_error_title">Não foi possível abrir esta série</string>
 </resources>
