@@ -1,0 +1,42 @@
+package com.felipe.tvshows.data.repository
+
+import com.felipe.tvshows.data.mapper.toDomain
+import com.felipe.tvshows.data.remote.TvMazeApi
+import com.felipe.tvshows.domain.model.Show
+import com.felipe.tvshows.domain.repository.ShowRepository
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/**
+ * Implementação que fala com o TVmaze e guarda a última busca em memória.
+ *
+ * O cache é o que permite o detalhe abrir instantâneo, recebendo só o `showId`:
+ * a lista já trouxe todos os dados, então não precisamos de uma segunda chamada.
+ *
+ * `ioDispatcher` é injetado (em vez de usar Dispatchers.IO direto) para o teste poder trocar.
+ */
+class ShowRepositoryImpl(
+    private val api: TvMazeApi,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+) : ShowRepository {
+
+    // Mutex = um "synchronized" para coroutines: protege o mapa de acessos simultâneos.
+    private val mutex = Mutex()
+    private val cache = LinkedHashMap<Int, Show>()
+
+    override suspend fun searchShows(query: String): List<Show> = withContext(ioDispatcher) {
+        val shows = api.searchShows(query).map { it.show.toDomain() }
+        mutex.withLock { shows.forEach { cache[it.id] = it } }
+        shows
+    }
+
+    override suspend fun getShow(id: Int): Show {
+        mutex.withLock { cache[id] }?.let { return it }
+        return withContext(ioDispatcher) {
+            api.getShow(id).toDomain().also { show -> mutex.withLock { cache[id] = show } }
+        }
+    }
+}
