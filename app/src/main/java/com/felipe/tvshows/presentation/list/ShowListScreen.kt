@@ -72,8 +72,10 @@ fun ShowListRoute(
     onOpenShow: (show: Show, posterBounds: Rect?) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val favorites by viewModel.favorites.collectAsStateWithLifecycle()
     ShowListScreen(
         state = state,
+        favorites = favorites,
         query = viewModel.query,
         onRetry = viewModel::retry,
         onOpenShow = onOpenShow,
@@ -83,6 +85,7 @@ fun ShowListRoute(
 @Composable
 fun ShowListScreen(
     state: ShowListUiState,
+    favorites: List<Show>,
     query: String,
     onRetry: () -> Unit,
     onOpenShow: (Show, Rect?) -> Unit,
@@ -138,7 +141,7 @@ fun ShowListScreen(
             is ShowListUiState.Success -> {
                 ShowGrid(
                     shows = state.shows,
-                    fanShows = state.shows,
+                    fanShows = favorites.ifEmpty { state.shows },
                     animate = !introPlayed,
                     onOpenShow = onOpenShow,
                 )

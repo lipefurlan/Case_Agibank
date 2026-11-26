@@ -6,6 +6,9 @@ import com.felipe.tvshows.domain.model.Show
 import com.felipe.tvshows.domain.repository.ShowRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -29,6 +32,17 @@ class ShowRepositoryImpl(
 
     override suspend fun searchShows(query: String): List<Show> = withContext(ioDispatcher) {
         val shows = api.searchShows(query).map { it.show.toDomain() }
+        mutex.withLock { shows.forEach { cache[it.id] = it } }
+        shows
+    }
+
+    override suspend fun getFavorites(names: List<String>): List<Show> = withContext(ioDispatcher) {
+        // async = dispara as buscas em paralelo; awaitAll espera todas (como Promise.all).
+        val shows = coroutineScope {
+            names.map { name ->
+                async { runCatching { api.singleSearch(name).toDomain() }.getOrNull() }
+            }.awaitAll()
+        }.filterNotNull().distinctBy { it.id }
         mutex.withLock { shows.forEach { cache[it.id] = it } }
         shows
     }

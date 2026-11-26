@@ -4,6 +4,7 @@ import com.felipe.tvshows.BuildConfig
 import com.felipe.tvshows.data.remote.TvMazeApi
 import com.felipe.tvshows.data.repository.ShowRepositoryImpl
 import com.felipe.tvshows.domain.repository.ShowRepository
+import com.felipe.tvshows.domain.usecase.GetFavoriteShowsUseCase
 import com.felipe.tvshows.domain.usecase.GetShowUseCase
 import com.felipe.tvshows.domain.usecase.SearchShowsUseCase
 import com.felipe.tvshows.presentation.detail.ShowDetailViewModel
@@ -58,10 +59,11 @@ val repositoryModule = module {
     // casos de uso não guardam estado: um novo a cada pedido
     factory { SearchShowsUseCase(get()) }
     factory { GetShowUseCase(get()) }
+    factory { GetFavoriteShowsUseCase(get()) }
 }
 
 val viewModelModule = module {
-    viewModel { ShowListViewModel(get()) }
+    viewModel { ShowListViewModel(get(), get()) }
     // O showId chega do Fragment via parametersOf(showId); o resto o Koin resolve com get().
     viewModel { params -> ShowDetailViewModel(showId = params.get(), get()) }
 }

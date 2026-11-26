@@ -2,6 +2,8 @@ package com.felipe.tvshows.presentation.list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.felipe.tvshows.domain.model.Show
+import com.felipe.tvshows.domain.usecase.GetFavoriteShowsUseCase
 import com.felipe.tvshows.domain.usecase.SearchShowsUseCase
 import com.felipe.tvshows.util.toErrorKind
 import kotlinx.coroutines.CancellationException
@@ -23,16 +25,33 @@ import kotlinx.coroutines.launch
  */
 class ShowListViewModel(
     private val searchShows: SearchShowsUseCase,
+    private val getFavoriteShows: GetFavoriteShowsUseCase,
     val query: String = DEFAULT_QUERY,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<ShowListUiState>(ShowListUiState.Loading)
     val uiState: StateFlow<ShowListUiState> = _uiState.asStateFlow()
 
+    /**
+     * Easter egg: o leque do topo mostra as séries favoritas do autor. É um fluxo separado
+     * da lista principal; se falhar, fica vazio e a tela usa as séries da busca no leque.
+     */
+    private val _favorites = MutableStateFlow<List<Show>>(emptyList())
+    val favorites: StateFlow<List<Show>> = _favorites.asStateFlow()
+
     private var loadJob: Job? = null
 
     init {
         load()
+        viewModelScope.launch {
+            _favorites.value = try {
+                getFavoriteShows()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                emptyList()
+            }
+        }
     }
 
     /** Botões "Tentar novamente" (erro) e "Atualizar" (vazio). */

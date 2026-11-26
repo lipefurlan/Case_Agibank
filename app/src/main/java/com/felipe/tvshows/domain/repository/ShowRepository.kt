@@ -13,6 +13,12 @@ interface ShowRepository {
     /** Busca as séries pelo termo. Lança exceção em caso de falha de rede/servidor. */
     suspend fun searchShows(query: String): List<Show>
 
+    /**
+     * Séries favoritas do autor, buscadas pelo nome (easter egg do leque do topo).
+     * Nunca lança exceção: as que falharem simplesmente ficam de fora.
+     */
+    suspend fun getFavorites(names: List<String>): List<Show>
+
     /** Devolve uma série pelo id: primeiro da memória, senão da API. */
     suspend fun getShow(id: Int): Show
 }

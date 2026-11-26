@@ -18,3 +18,11 @@ class GetShowUseCase(private val repository: ShowRepository) {
     suspend operator fun invoke(id: Int): Show = repository.getShow(id)
 }
 
+/** Easter egg: as séries favoritas do autor no leque do topo. */
+class GetFavoriteShowsUseCase(private val repository: ShowRepository) {
+    suspend operator fun invoke(): List<Show> = repository.getFavorites(FAVORITES)
+
+    companion object {
+        val FAVORITES = listOf("Silo", "Severance", "Ted Lasso", "Nocturne", "Dark", "La Casa de Papel")
+    }
+}

@@ -2,6 +2,7 @@ package com.felipe.tvshows.presentation.list
 
 import com.felipe.tvshows.domain.model.ErrorKind
 import com.felipe.tvshows.domain.repository.ShowRepository
+import com.felipe.tvshows.domain.usecase.GetFavoriteShowsUseCase
 import com.felipe.tvshows.domain.usecase.SearchShowsUseCase
 import com.felipe.tvshows.testutil.MainDispatcherRule
 import com.felipe.tvshows.testutil.show
@@ -11,6 +12,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import retrofit2.HttpException
@@ -28,7 +30,13 @@ class ShowListViewModelTest {
 
     private val repository: ShowRepository = mockk()
 
-    private fun viewModel() = ShowListViewModel(SearchShowsUseCase(repository))
+    private fun viewModel() = ShowListViewModel(SearchShowsUseCase(repository), GetFavoriteShowsUseCase(repository))
+
+    @Before
+    fun setUp() {
+        // O leque de favoritas (easter egg) é um fluxo à parte; por padrão volta vazio.
+        coEvery { repository.getFavorites(any()) } returns emptyList()
+    }
 
     @Test
     fun `sucesso emite a lista`() = runTest {
@@ -82,5 +90,24 @@ class ShowListViewModelTest {
         repeat(3) { viewModel.uiState.value }
 
         coVerify(exactly = 1) { repository.searchShows(any()) }
+    }
+
+    @Test
+    fun `favoritas carregam no leque`() = runTest {
+        coEvery { repository.searchShows(any()) } returns listOf(show())
+        coEvery { repository.getFavorites(GetFavoriteShowsUseCase.FAVORITES) } returns listOf(show(7, "Silo"))
+
+        assertEquals(listOf(show(7, "Silo")), viewModel().favorites.value)
+    }
+
+    @Test
+    fun `favoritas falhando nao afetam a lista`() = runTest {
+        coEvery { repository.searchShows(any()) } returns listOf(show())
+        coEvery { repository.getFavorites(any()) } throws IOException()
+
+        val viewModel = viewModel()
+
+        assertEquals(emptyList<Any>(), viewModel.favorites.value)
+        assertEquals(ShowListUiState.Success(listOf(show())), viewModel.uiState.value)
     }
 }
