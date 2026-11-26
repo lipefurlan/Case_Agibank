@@ -88,12 +88,31 @@ Os testes não chamam a Anthropic nem precisam de Postgres: usam um SQLite tempo
    | `ANTHROPIC_API_KEY` | sua chave, criada em [platform.claude.com](https://platform.claude.com) → API Keys |
    | `ANTHROPIC_MODEL` | `claude-haiku-5-5` (opcional, já é o padrão) |
    | `AI_DAILY_LIMIT_PER_DEVICE` | `20` (opcional) |
+   | `AI_DAILY_LIMIT_PER_IP` | `60` (opcional) |
+   | `AI_DAILY_LIMIT_GLOBAL` | `1000` (opcional, teto do serviço inteiro por dia) |
 5. Em **Settings → Networking**, clique em **Generate Domain**. Você recebe algo como `https://case-agibank-production.up.railway.app`.
 6. Teste: abra `https://SEU-DOMINIO/health` (deve responder `{"status":"ok"}`) e `https://SEU-DOMINIO/docs`.
 7. No app, coloque essa URL em `local.properties`: `backendUrl=https://SEU-DOMINIO/`.
 
 A tabela `reviews` é criada sozinha no primeiro start (o SQL equivalente está em `schema.sql`).
-Na Anthropic, vale configurar um limite de gasto mensal no Console para ficar tranquilo.
+
+### Teto de gasto (importante: o repo e a URL são públicos)
+
+O código e a URL do backend ficam públicos, então qualquer pessoa pode chamar a API.
+A chave nunca sai do servidor, e o gasto fica limitado em camadas:
+
+1. **No Console da Anthropic** (a proteção definitiva): em [platform.claude.com](https://platform.claude.com) → **Settings → Limits**,
+   defina um **limite de gasto mensal** baixo (ex.: US$ 5). Se alguém abusar, a API para de responder e o app só mostra que a IA está indisponível.
+   Vale também criar uma chave só para este projeto, para poder revogar sem afetar mais nada.
+2. **Limites do backend** por dia: 20 perguntas por aparelho, 60 por IP e 1000 no total do serviço (variáveis acima).
+   O device id pode ser forjado por quem ler o código; o limite por IP e o teto global seguram isso.
+3. **Cache de 24h** por série e idioma: a mesma pergunta não é paga de novo.
+4. **Entrada e saída pequenas**: nome até 200 caracteres, sinopse até 3000, até 10 gêneros;
+   `max_tokens` baixo (800 no insight, 1200 nas sugestões) e `effort: low`.
+
+Conta de padeiro com o Haiku 5.5 (US$ 0,10 por milhão de tokens de entrada e US$ 0,50 de saída):
+cada pergunta usa algo como 500 tokens de entrada e até 800 de saída, ou seja, menos de US$ 0,0005.
+O teto global de 1000 por dia dá no máximo uns US$ 0,50 por dia.
 
 ## Contrato da API
 
@@ -110,7 +129,7 @@ Regras gerais:
 | 204 | review apagada |
 | 400 | `X-Device-Id` ausente ou inválido |
 | 422 | corpo inválido (nota fora de 1..5, idioma diferente de `pt`/`en`, etc.) |
-| 429 | limite atingido (IA: por dia; reviews: por minuto). O app mostra "limite atingido". |
+| 429 | limite atingido (IA: por dia, por aparelho, por IP ou no total; reviews: por minuto). O app mostra "limite atingido". |
 | 503 | IA indisponível (sem chave, erro ou recusa da Anthropic). O app esconde/avisa e segue normal. |
 
 ### `POST /ai/insight`: "Vale a pena assistir?"
@@ -223,6 +242,7 @@ Response 204, sem corpo (também 204 se não havia review).
 
 - **Sem login**: o aparelho é identificado por um UUID anônimo. Desinstalar o app gera outro UUID (uma nova "pessoa"). É uma troca consciente por simplicidade.
 - **Modelo**: `claude-haiku-5-5` com `effort: low`, porque a pergunta é simples e a resposta é curta: rápido e barato. Dá para trocar pela variável `ANTHROPIC_MODEL`.
+- **IP real**: atrás do proxy do Railway, o IP vem do header `X-Real-IP` (ou do último item de `X-Forwarded-For`).
 - **Cache e limites ficam em memória**: valem para 1 instância e zeram quando o serviço reinicia. Com mais instâncias, o próximo passo é levar isso para o Postgres ou um Redis.
 - **Sugestões com JSON garantido**: `/ai/similar` usa *structured outputs* do SDK da Anthropic (`messages.parse` com um modelo Pydantic), então a resposta sempre vem no formato certo.
 - **Migração**: a tabela é criada no start (`create_all`, idempotente). Se o schema crescer, o caminho natural é Alembic (o "Flyway do Python").
