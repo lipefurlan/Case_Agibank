@@ -1,0 +1,18 @@
+package com.felipe.tvshows.util
+
+import com.felipe.tvshows.domain.model.ErrorKind
+import kotlinx.serialization.SerializationException
+import retrofit2.HttpException
+import java.io.IOException
+
+/**
+ * Traduz a exceção técnica para um tipo de erro que a tela sabe explicar.
+ * - IOException: sem internet, DNS, timeout (ex.: modo avião gera UnknownHostException).
+ * - HttpException: o servidor respondeu 4xx/5xx.
+ * - SerializationException: veio um JSON que não esperávamos.
+ */
+fun Throwable.toErrorKind(): ErrorKind = when (this) {
+    is IOException -> ErrorKind.NETWORK
+    is HttpException, is SerializationException -> ErrorKind.SERVER
+    else -> ErrorKind.UNKNOWN
+}
