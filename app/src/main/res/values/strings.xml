@@ -2,4 +2,32 @@
 <!-- Português (padrão). Nenhum texto de tela fica fixo no código: tudo vem daqui. -->
 <resources>
     <string name="app_name">Séries</string>
+
+    <!-- Lista -->
+    <string name="list_title">Séries</string>
+    <string name="list_query">Busca: %1$s</string>
+    <string name="list_loading">carregando…</string>
+    <plurals name="list_results">
+        <item quantity="one">%d resultado</item>
+        <item quantity="other">%d resultados</item>
+    </plurals>
+    <string name="list_all_shows">Todas as séries</string>
+    <string name="list_no_image">sem imagem</string>
+    <string name="list_previous">Série anterior</string>
+    <string name="list_next">Próxima série</string>
+    <string name="list_open_show">Abrir %1$s</string>
+
+    <!-- Estados -->
+    <string name="state_error_tag_network">Sem conexão</string>
+    <string name="state_error_tag_server">Servidor indisponível</string>
+    <string name="state_error_tag_unknown">Algo deu errado</string>
+    <string name="state_error_title">Não foi possível carregar as séries</string>
+    <string name="state_error_body_network">Verifique sua internet e tente de novo.</string>
+    <string name="state_error_body_server">O TVmaze não respondeu como esperado. Tente de novo em instantes.</string>
+    <string name="state_error_body_unknown">Tente de novo em instantes.</string>
+    <string name="state_retry">Tentar novamente</string>
+    <string name="state_empty_tag">Lista vazia</string>
+    <string name="state_empty_title">Nenhuma série encontrada para “%1$s”</string>
+    <string name="state_empty_body">A busca voltou sem resultados. Atualize para tentar de novo.</string>
+    <string name="state_refresh">Atualizar</string>
 </resources>
