@@ -6,11 +6,15 @@ import com.felipe.tvshows.domain.usecase.SearchShowsUseCase
 import com.felipe.tvshows.testutil.MainDispatcherRule
 import com.felipe.tvshows.testutil.show
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import retrofit2.HttpException
+import retrofit2.Response
 import java.io.IOException
 
 /**
@@ -46,5 +50,37 @@ class ShowListViewModelTest {
         coEvery { repository.searchShows(any()) } throws IOException("Unable to resolve host")
 
         assertEquals(ShowListUiState.Error(ErrorKind.NETWORK), viewModel().uiState.value)
+    }
+
+    @Test
+    fun `erro HTTP emite Error de servidor`() = runTest {
+        coEvery { repository.searchShows(any()) } throws HttpException(
+            Response.error<Any>(500, "".toResponseBody(null)),
+        )
+
+        assertEquals(ShowListUiState.Error(ErrorKind.SERVER), viewModel().uiState.value)
+    }
+
+    @Test
+    fun `tentar novamente depois do erro carrega a lista`() = runTest {
+        val shows = listOf(show())
+        coEvery { repository.searchShows(any()) } throws IOException() andThen shows
+
+        val viewModel = viewModel()
+        viewModel.retry()
+
+        assertEquals(ShowListUiState.Success(shows), viewModel.uiState.value)
+        coVerify(exactly = 2) { repository.searchShows("postman") }
+    }
+
+    @Test
+    fun `ler o estado varias vezes nao refaz a chamada (simula rotacao)`() = runTest {
+        coEvery { repository.searchShows(any()) } returns listOf(show())
+
+        val viewModel = viewModel()
+        // Na rotação a tela nova só volta a ler o StateFlow do mesmo ViewModel.
+        repeat(3) { viewModel.uiState.value }
+
+        coVerify(exactly = 1) { repository.searchShows(any()) }
     }
 }

@@ -51,6 +51,8 @@ android {
     testOptions {
         // Permite chamar android.util.Log & cia nos testes de JVM sem estourar exceção.
         unitTests.isReturnDefaultValues = true
+        // O teste de UI (Robolectric) precisa enxergar os recursos: strings, fontes, cores.
+        unitTests.isIncludeAndroidResources = true
     }
 }
 
@@ -85,4 +87,9 @@ dependencies {
     testImplementation(libs.mockk)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
+    // Teste de tela Compose rodando na JVM (Robolectric simula o Android, sem emulador).
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
+    testImplementation(libs.robolectric)
+    debugImplementation(libs.compose.ui.test.manifest)
 }
