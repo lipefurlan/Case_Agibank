@@ -1,6 +1,7 @@
 package com.felipe.tvshows.domain.usecase
 
 import com.felipe.tvshows.domain.model.Show
+import com.felipe.tvshows.domain.model.ShowExtras
 import com.felipe.tvshows.domain.repository.ShowRepository
 
 /*
@@ -16,6 +17,10 @@ class SearchShowsUseCase(private val repository: ShowRepository) {
 
 class GetShowUseCase(private val repository: ShowRepository) {
     suspend operator fun invoke(id: Int): Show = repository.getShow(id)
+}
+
+class GetShowExtrasUseCase(private val repository: ShowRepository) {
+    suspend operator fun invoke(id: Int): ShowExtras = repository.getShowExtras(id)
 }
 
 /** Easter egg: as séries favoritas do autor no leque do topo. */

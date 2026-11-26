@@ -1,6 +1,7 @@
 package com.felipe.tvshows.domain.repository
 
 import com.felipe.tvshows.domain.model.Show
+import com.felipe.tvshows.domain.model.ShowExtras
 
 /**
  * Contrato do repositório (como uma interface de Service no Spring).
@@ -21,4 +22,10 @@ interface ShowRepository {
 
     /** Devolve uma série pelo id: primeiro da memória, senão da API. */
     suspend fun getShow(id: Int): Show
+
+    /** Elenco e episódios da série (uma chamada extra, guardada em memória depois). */
+    suspend fun getShowExtras(id: Int): ShowExtras
+
+    /** Séries que já estão em memória (da busca e das favoritas), para sugerir parecidas. */
+    suspend fun cachedShows(): List<Show>
 }

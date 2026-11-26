@@ -1,8 +1,10 @@
 package com.felipe.tvshows.data.repository
 
 import com.felipe.tvshows.data.mapper.toDomain
+import com.felipe.tvshows.data.mapper.toExtras
 import com.felipe.tvshows.data.remote.TvMazeApi
 import com.felipe.tvshows.domain.model.Show
+import com.felipe.tvshows.domain.model.ShowExtras
 import com.felipe.tvshows.domain.repository.ShowRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -29,6 +31,7 @@ class ShowRepositoryImpl(
     // Mutex = um "synchronized" para coroutines: protege o mapa de acessos simultâneos.
     private val mutex = Mutex()
     private val cache = LinkedHashMap<Int, Show>()
+    private val extrasCache = HashMap<Int, ShowExtras>()
 
     override suspend fun searchShows(query: String): List<Show> = withContext(ioDispatcher) {
         val shows = api.searchShows(query).map { it.show.toDomain() }
@@ -53,4 +56,13 @@ class ShowRepositoryImpl(
             api.getShow(id).toDomain().also { show -> mutex.withLock { cache[id] = show } }
         }
     }
+
+    override suspend fun getShowExtras(id: Int): ShowExtras {
+        mutex.withLock { extrasCache[id] }?.let { return it }
+        return withContext(ioDispatcher) {
+            api.getShowWithEmbeds(id).toExtras().also { extras -> mutex.withLock { extrasCache[id] = extras } }
+        }
+    }
+
+    override suspend fun cachedShows(): List<Show> = mutex.withLock { cache.values.toList() }
 }
