@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Português (padrão). A versão em inglês fica em values-en/strings.xml.
+     Nenhum texto de tela fica fixo no código: tudo vem daqui. -->
+<resources>
+    <string name="app_name">Séries</string>
+
+    <!-- Lista -->
+    <string name="list_title">Séries</string>
+    <string name="list_query">Busca: %1$s</string>
+    <string name="list_loading">carregando…</string>
+    <plurals name="list_results">
+        <item quantity="one">%d resultado</item>
+        <item quantity="other">%d resultados</item>
+    </plurals>
+    <string name="list_all_shows">Todas as séries</string>
+    <string name="list_no_image">sem imagem</string>
+    <string name="list_previous">Série anterior</string>
+    <string name="list_next">Próxima série</string>
+    <string name="list_open_show">Abrir %1$s</string>
+
+    <!-- Estados -->
+    <string name="state_error_tag_network">Sem conexão</string>
+    <string name="state_error_tag_server">Servidor indisponível</string>
+    <string name="state_error_tag_unknown">Algo deu errado</string>
+    <string name="state_error_title">Não foi possível carregar as séries</string>
+    <string name="state_error_body_network">Verifique sua internet e tente de novo.</string>
+    <string name="state_error_body_server">O TVmaze não respondeu como esperado. Tente de novo em instantes.</string>
+    <string name="state_error_body_unknown">Tente de novo em instantes.</string>
+    <string name="state_retry">Tentar novamente</string>
+    <string name="state_empty_tag">Lista vazia</string>
+    <string name="state_empty_title">Nenhuma série encontrada para “%1$s”</string>
+    <string name="state_empty_body">A busca voltou sem resultados. Atualize para tentar de novo.</string>
+    <string name="state_refresh">Atualizar</string>
+
+    <!-- Detalhe -->
+    <string name="detail_back">Voltar para a lista</string>
+    <string name="detail_premiered">Estreia</string>
+    <string name="detail_language">Idioma</string>
+    <string name="detail_rating">Nota</string>
+    <string name="detail_summary">Sinopse</string>
+    <string name="detail_no_summary">Sem descrição disponível.</string>
+    <string name="detail_page">Página no TVmaze</string>
+    <string name="detail_more_info">Mais informações</string>
+    <string name="detail_watch">Assistir no streaming</string>
+    <string name="detail_watch_on">Assistir em %1$s</string>
+    <string name="detail_watch_pick">Onde assistir</string>
+    <string name="detail_watch_pick_body">Abre o app do serviço se ele estiver instalado. Se não, abre no navegador.</string>
+    <string name="detail_no_browser">Nenhum app consegue abrir este link.</string>
+    <string name="detail_poster">Pôster de %1$s</string>
+    <string name="detail_error_title">Não foi possível abrir esta série</string>
+
+    <!-- Extra: IA -->
+    <string name="ai_label">Vale a pena assistir?</string>
+    <string name="ai_hint">Uma opinião curta da IA, com base na sinopse e nas reviews do app.</string>
+    <string name="ai_ask">Perguntar à IA</string>
+    <string name="ai_loading">Pensando…</string>
+    <string name="ai_error">A IA não respondeu agora. O resto do app continua funcionando.</string>
+    <string name="ai_limit">Você atingiu o limite de perguntas de hoje.</string>
+
+    <!-- Extra: reviews -->
+    <string name="reviews_label">Reviews</string>
+    <string name="reviews_empty">Ninguém avaliou ainda. Seja o primeiro.</string>
+    <string name="reviews_average">%1$s de 5 · %2$d avaliações</string>
+    <string name="reviews_yours">Sua review</string>
+    <string name="reviews_hint">O que achou? (opcional)</string>
+    <string name="reviews_send">Enviar review</string>
+    <string name="reviews_update">Atualizar review</string>
+    <string name="reviews_star">%1$d estrelas</string>
+    <string name="reviews_error">Não foi possível carregar as reviews.</string>
+    <string name="reviews_anonymous">Anônimo</string>
+    <string name="reviews_mine_tag">você</string>
+</resources>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Shows</string>
+
+    <string name="list_title">Shows</string>
+    <string name="list_query">Search: %1$s</string>
+    <string name="list_loading">loading…</string>
+    <plurals name="list_results">
+        <item quantity="one">%d result</item>
+        <item quantity="other">%d results</item>
+    </plurals>
+    <string name="list_all_shows">All shows</string>
+    <string name="list_no_image">no image</string>
+    <string name="list_previous">Previous show</string>
+    <string name="list_next">Next show</string>
+    <string name="list_open_show">Open %1$s</string>
+
+    <string name="state_error_tag_network">No connection</string>
+    <string name="state_error_tag_server">Server unavailable</string>
+    <string name="state_error_tag_unknown">Something went wrong</string>
+    <string name="state_error_title">Could not load the shows</string>
+    <string name="state_error_body_network">Check your internet connection and try again.</string>
+    <string name="state_error_body_server">TVmaze did not answer as expected. Try again in a moment.</string>
+    <string name="state_error_body_unknown">Try again in a moment.</string>
+    <string name="state_retry">Try again</string>
+    <string name="state_empty_tag">Empty list</string>
+    <string name="state_empty_title">No shows found for “%1$s”</string>
+    <string name="state_empty_body">The search came back empty. Refresh to try again.</string>
+    <string name="state_refresh">Refresh</string>
+
+    <string name="detail_back">Back to the list</string>
+    <string name="detail_premiered">Premiered</string>
+    <string name="detail_language">Language</string>
+    <string name="detail_rating">Rating</string>
+    <string name="detail_summary">Summary</string>
+    <string name="detail_no_summary">No description available.</string>
+    <string name="detail_page">TVmaze page</string>
+    <string name="detail_more_info">More information</string>
+    <string name="detail_watch">Watch on streaming</string>
+    <string name="detail_watch_on">Watch on %1$s</string>
+    <string name="detail_watch_pick">Where to watch</string>
+    <string name="detail_watch_pick_body">Opens the service app if it is installed. Otherwise it opens in the browser.</string>
+    <string name="detail_no_browser">No app can open this link.</string>
+    <string name="detail_poster">Poster of %1$s</string>
+    <string name="detail_error_title">Could not open this show</string>
+
+    <string name="ai_label">Is it worth watching?</string>
+    <string name="ai_hint">A short take from AI, based on the summary and the app reviews.</string>
+    <string name="ai_ask">Ask the AI</string>
+    <string name="ai_loading">Thinking…</string>
+    <string name="ai_error">The AI did not answer right now. The rest of the app still works.</string>
+    <string name="ai_limit">You reached today\'s question limit.</string>
+
+    <string name="reviews_label">Reviews</string>
+    <string name="reviews_empty">No reviews yet. Be the first.</string>
+    <string name="reviews_average">%1$s of 5 · %2$d reviews</string>
+    <string name="reviews_yours">Your review</string>
+    <string name="reviews_hint">What did you think? (optional)</string>
+    <string name="reviews_send">Send review</string>
+    <string name="reviews_update">Update review</string>
+    <string name="reviews_star">%1$d stars</string>
+    <string name="reviews_error">Could not load the reviews.</string>
+    <string name="reviews_anonymous">Anonymous</string>
+    <string name="reviews_mine_tag">you</string>
+</resources>
