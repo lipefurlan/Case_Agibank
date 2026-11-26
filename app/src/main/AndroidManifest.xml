@@ -3,6 +3,19 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!--
+        Android 11+ esconde os outros apps instalados. Este bloco declara que o app
+        quer abrir links https: com ele o sistema consegue achar o app do streaming
+        (Netflix, Globoplay...) ou o navegador para o botão "Assistir no streaming".
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
+
     <application
         android:name=".TvShowsApp"
         android:allowBackup="true"

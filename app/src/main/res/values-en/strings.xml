@@ -58,4 +58,13 @@
         <item quantity="other">%d seasons</item>
     </plurals>
     <string name="detail_similar">Similar shows</string>
+
+    <!-- Extra: streaming -->
+    <string name="detail_watch">Watch on streaming</string>
+    <string name="detail_watch_on">Watch on %1$s</string>
+    <string name="detail_watch_pick">Where to watch</string>
+    <string name="detail_watch_pick_body">Opens the service app if it is installed. Otherwise, opens in the browser.</string>
+    <string name="detail_watch_app">App installed</string>
+    <string name="detail_watch_browser">Opens in the browser</string>
+    <string name="detail_watch_cancel">Cancel</string>
 </resources>

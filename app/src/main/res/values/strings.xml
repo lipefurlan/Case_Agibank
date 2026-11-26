@@ -58,4 +58,13 @@
         <item quantity="other">%d temporadas</item>
     </plurals>
     <string name="detail_similar">Parecidas com esta</string>
+
+    <!-- Extra: streaming -->
+    <string name="detail_watch">Assistir no streaming</string>
+    <string name="detail_watch_on">Assistir em %1$s</string>
+    <string name="detail_watch_pick">Onde assistir</string>
+    <string name="detail_watch_pick_body">Abre o app do serviço se ele estiver instalado. Se não, abre no navegador.</string>
+    <string name="detail_watch_app">App instalado</string>
+    <string name="detail_watch_browser">Abre no navegador</string>
+    <string name="detail_watch_cancel">Cancelar</string>
 </resources>
