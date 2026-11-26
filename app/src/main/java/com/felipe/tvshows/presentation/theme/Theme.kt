@@ -1,6 +1,8 @@
 package com.felipe.tvshows.presentation.theme
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -38,6 +40,13 @@ val LightSeriesColors = SeriesColors(
     accentLine = Color(0xFFF4D2BD), onAccent = Color(0xFFFFFFFF), isDark = false,
 )
 
+val DarkSeriesColors = SeriesColors(
+    bg = Color(0xFF16140F), sheet = Color(0xFF1F1C17), line = Color(0xFF2F2B25), line2 = Color(0xFF433E36),
+    ink = Color(0xFFEFEBE4), ink2 = Color(0xFFB9B2A8), muted = Color(0xFF8B847A), hatch = Color(0xFF26221C),
+    flag = Color(0xFFEC7B72), accent = Color(0xFFE7824D), accentSoft = Color(0xFF2D1F16),
+    accentLine = Color(0xFF5A3520), onAccent = Color(0xFF16140F), isDark = true,
+)
+
 /** CompositionLocal = valor "ambiente" que qualquer Composable da árvore lê sem receber por parâmetro. */
 val LocalSeriesColors = staticCompositionLocalOf { LightSeriesColors }
 
@@ -47,17 +56,30 @@ object Series {
     val type: SeriesType @Composable get() = LocalSeriesType.current
 }
 
-/** Tema do app (por enquanto só o claro). */
+/** Tema do app: segue o modo claro/escuro do sistema. */
 @Composable
-fun SeriesTheme(content: @Composable () -> Unit) {
-    val colors = LightSeriesColors
-    // Os poucos componentes do Material 3 que usamos recebem as mesmas cores, para não destoar.
-    val scheme = lightColorScheme(
-        primary = colors.accent, onPrimary = colors.onAccent, background = colors.sheet,
-        surface = colors.sheet, onSurface = colors.ink, onSurfaceVariant = colors.ink2,
-        outline = colors.line2, outlineVariant = colors.line, surfaceContainerLow = colors.sheet,
-        error = colors.flag,
-    )
+fun SeriesTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit,
+) {
+    val colors = if (darkTheme) DarkSeriesColors else LightSeriesColors
+    // Os poucos componentes do Material 3 que usamos (bottom sheet, campo de texto)
+    // recebem as mesmas cores, para não destoar.
+    val scheme = if (darkTheme) {
+        darkColorScheme(
+            primary = colors.accent, onPrimary = colors.onAccent, background = colors.sheet,
+            surface = colors.sheet, onSurface = colors.ink, onSurfaceVariant = colors.ink2,
+            outline = colors.line2, outlineVariant = colors.line, surfaceContainerLow = colors.sheet,
+            error = colors.flag,
+        )
+    } else {
+        lightColorScheme(
+            primary = colors.accent, onPrimary = colors.onAccent, background = colors.sheet,
+            surface = colors.sheet, onSurface = colors.ink, onSurfaceVariant = colors.ink2,
+            outline = colors.line2, outlineVariant = colors.line, surfaceContainerLow = colors.sheet,
+            error = colors.flag,
+        )
+    }
     CompositionLocalProvider(
         LocalSeriesColors provides colors,
         LocalSeriesType provides seriesType(colors),
