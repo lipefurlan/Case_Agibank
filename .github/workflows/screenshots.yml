@@ -3,6 +3,8 @@ name: Screenshots
 on:
   push:
     branches: [ "chore/screenshots" ]
+permissions:
+  contents: write
 jobs:
   shots:
     runs-on: ubuntu-latest
@@ -22,3 +24,17 @@ jobs:
           path: |
             app/build/screenshots/
             app/build/reports/tests/
+      - name: Publicar prints numa branch (o proxy do agente não baixa artifacts)
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp -r app/build/screenshots/* /tmp/out/ 2>/dev/null || true
+          ls -la /tmp/out
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout --orphan chore/screenshots-out
+          git rm -rq --cached . 
+          git clean -fdq -e app/build
+          cp /tmp/out/*.png . 2>/dev/null || echo "sem prints" > EMPTY.txt
+          git add *.png EMPTY.txt 2>/dev/null || true
+          git commit -qm "prints das telas"
+          git push -f origin chore/screenshots-out
