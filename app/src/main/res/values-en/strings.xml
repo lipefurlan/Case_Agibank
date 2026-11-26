@@ -67,4 +67,31 @@
     <string name="detail_watch_app">App installed</string>
     <string name="detail_watch_browser">Opens in the browser</string>
     <string name="detail_watch_cancel">Cancel</string>
+
+    <!-- Extra: AI -->
+    <string name="ai_ask">Is it worth watching?</string>
+    <string name="ai_result_label">AI opinion</string>
+    <string name="ai_loading">The AI is thinking…</string>
+    <string name="ai_verdict_yes">Worth it</string>
+    <string name="ai_verdict_maybe">It depends</string>
+    <string name="ai_verdict_skip">Skip it</string>
+    <string name="ai_footer">Claude via your backend · based on the summary and %1$d reviews</string>
+    <string name="ai_error">The AI did not answer right now. The rest of the app still works.</string>
+    <string name="ai_unavailable">The AI is unavailable right now.</string>
+    <string name="ai_limit">You reached today\'s question limit.</string>
+
+    <!-- Extra: reviews -->
+    <string name="reviews_label">Reviews</string>
+    <string name="reviews_empty">No reviews yet. Be the first.</string>
+    <string name="reviews_average">%1$s out of 5 · %2$d reviews</string>
+    <string name="reviews_yours">Your review</string>
+    <string name="reviews_hint">What did you think? (optional)</string>
+    <string name="reviews_send">Post review</string>
+    <string name="reviews_update">Update review</string>
+    <string name="reviews_send_error">Could not post. Try again.</string>
+    <string name="reviews_star">%1$d stars</string>
+    <string name="reviews_error">Could not load the reviews.</string>
+    <string name="reviews_anonymous">Anonymous</string>
+    <string name="reviews_mine_tag">You</string>
+    <string name="reviews_anonymous_note">No login: the app creates an anonymous id for this device.</string>
 </resources>
