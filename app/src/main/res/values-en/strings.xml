@@ -13,6 +13,8 @@
     </plurals>
     <string name="list_all_shows">All shows</string>
     <string name="list_no_image">no image</string>
+    <string name="list_hero_favorites">Favorites</string>
+    <string name="list_hero_featured">Featured</string>
     <string name="list_previous">Previous show</string>
     <string name="list_next">Next show</string>
     <string name="list_open_show">Open %1$s</string>
