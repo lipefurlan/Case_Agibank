@@ -9,6 +9,8 @@ import com.felipe.tvshows.testutil.show
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
@@ -109,5 +111,48 @@ class ShowListViewModelTest {
 
         assertEquals(emptyList<Any>(), viewModel.favorites.value)
         assertEquals(ShowListUiState.Success(listOf(show())), viewModel.uiState.value)
+    }
+
+    @Test
+    fun `busca pelo nome espera o debounce e chama com o termo digitado`() = runTest {
+        coEvery { repository.searchShows("postman") } returns listOf(show())
+        coEvery { repository.searchShows("silo") } returns listOf(show(7, "Silo"))
+        val viewModel = viewModel()
+
+        viewModel.onQueryChange("si")
+        viewModel.onQueryChange("silo")
+        advanceTimeBy(ShowListViewModel.SEARCH_DEBOUNCE_MS - 1)
+        coVerify(exactly = 0) { repository.searchShows("silo") } // ainda dentro do debounce
+        advanceUntilIdle()
+
+        assertEquals(ShowListUiState.Success(listOf(show(7, "Silo"))), viewModel.uiState.value)
+        assertEquals("silo", viewModel.searchedTerm.value)
+        coVerify(exactly = 0) { repository.searchShows("si") } // digitação rápida: só a última vale
+    }
+
+    @Test
+    fun `apagar a busca volta para postman`() = runTest {
+        coEvery { repository.searchShows(any()) } returns listOf(show())
+        val viewModel = viewModel()
+
+        viewModel.onQueryChange("dark")
+        advanceUntilIdle()
+        viewModel.onQueryChange("")
+        advanceUntilIdle()
+
+        assertEquals("postman", viewModel.searchedTerm.value)
+        coVerify(exactly = 2) { repository.searchShows("postman") }
+    }
+
+    @Test
+    fun `tecla buscar nao espera o debounce`() = runTest {
+        coEvery { repository.searchShows(any()) } returns emptyList()
+        val viewModel = viewModel()
+
+        viewModel.onQueryChange("xyz")
+        viewModel.searchNow()
+
+        assertEquals(ShowListUiState.Empty, viewModel.uiState.value)
+        coVerify(exactly = 1) { repository.searchShows("xyz") }
     }
 }
