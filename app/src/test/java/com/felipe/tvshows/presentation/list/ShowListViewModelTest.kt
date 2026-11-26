@@ -9,6 +9,7 @@ import com.felipe.tvshows.testutil.show
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import okhttp3.ResponseBody.Companion.toResponseBody
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -62,7 +63,7 @@ class ShowListViewModelTest {
     @Test
     fun `erro HTTP emite Error de servidor`() = runTest {
         coEvery { repository.searchShows(any()) } throws HttpException(
-            Response.error<Any>(500, okhttp3.ResponseBody.Companion.create(null, "")),
+            Response.error<Any>(500, "".toResponseBody(null)),
         )
 
         val viewModel = ShowListViewModel(SearchShowsUseCase(repository), GetFavoriteShowsUseCase(repository))

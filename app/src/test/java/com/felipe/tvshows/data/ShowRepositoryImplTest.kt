@@ -2,7 +2,7 @@ package com.felipe.tvshows.data
 
 import com.felipe.tvshows.data.remote.TvMazeApi
 import com.felipe.tvshows.data.repository.ShowRepositoryImpl
-import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -34,7 +34,8 @@ class ShowRepositoryImplTest {
             .addConverterFactory(Json { ignoreUnknownKeys = true }.asConverterFactory("application/json".toMediaType()))
             .build()
             .create(TvMazeApi::class.java)
-        repository = ShowRepositoryImpl(api, StandardTestDispatcher())
+        // Dispatcher real de IO: aqui há uma chamada HTTP de verdade (para o servidor local).
+        repository = ShowRepositoryImpl(api, Dispatchers.IO)
     }
 
     @After
