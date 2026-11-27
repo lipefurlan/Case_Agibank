@@ -192,8 +192,8 @@ fun SimilarSection(shows: List<Show>, onOpen: (Show) -> Unit, modifier: Modifier
 private fun SimilarCard(show: Show, onOpen: (Show) -> Unit, modifier: Modifier = Modifier) {
     Column(
         verticalArrangement = Arrangement.spacedBy(6.dp),
+        // Sem clip no card inteiro: ele cortava a primeira letra da última linha no canto arredondado.
         modifier = modifier
-            .clip(RoundedCornerShape(14.dp))
             .clickable(role = Role.Button, onClickLabel = stringResource(R.string.list_open_show, show.name)) { onOpen(show) },
     ) {
         ShowPoster(imageUrl = show.imageUrl, name = show.name, corner = 14.dp, initialsSize = 28.sp, modifier = Modifier.fillMaxWidth())
