@@ -1,5 +1,6 @@
 package com.felipe.tvshows.data.remote.dto
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /*
@@ -27,6 +28,9 @@ data class ShowDto(
     val premiered: String? = null,
     val language: String? = null,
     val rating: RatingDto? = null,
+    val officialSite: String? = null,
+    val network: ChannelDto? = null,
+    @SerialName("webChannel") val webChannel: ChannelDto? = null,
 )
 
 @Serializable
@@ -40,3 +44,10 @@ data class RatingDto(
     val average: Double? = null,
 )
 
+/** `network` (TV aberta/cabo) e `webChannel` (streaming) têm o mesmo formato no TVmaze. */
+@Serializable
+data class ChannelDto(
+    val id: Int? = null,
+    val name: String? = null,
+    val officialSite: String? = null,
+)

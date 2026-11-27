@@ -1,12 +1,16 @@
 package com.felipe.tvshows.data
 
+import com.felipe.tvshows.data.mapper.hostName
+import com.felipe.tvshows.data.mapper.streamingOptions
 import com.felipe.tvshows.data.mapper.toDomain
 import com.felipe.tvshows.data.mapper.toExtras
 import com.felipe.tvshows.data.remote.dto.CastDto
+import com.felipe.tvshows.data.remote.dto.ChannelDto
 import com.felipe.tvshows.data.remote.dto.CharacterDto
 import com.felipe.tvshows.data.remote.dto.EmbeddedDto
 import com.felipe.tvshows.data.remote.dto.PersonDto
 import com.felipe.tvshows.data.remote.dto.ShowWithEmbedsDto
+import com.felipe.tvshows.domain.model.StreamingOption
 import com.felipe.tvshows.data.remote.dto.ImageDto
 import com.felipe.tvshows.data.remote.dto.RatingDto
 import com.felipe.tvshows.data.remote.dto.ShowDto
@@ -83,5 +87,30 @@ class ShowMapperTest {
 
         assertTrue(extras.cast.isEmpty())
         assertEquals(0, extras.seasonCount)
+    }
+
+    @Test
+    fun `streaming junta webChannel e emissora sem repetir link`() {
+        val dto = ShowDto(
+            id = 1,
+            name = "x",
+            webChannel = ChannelDto(name = "Netflix", officialSite = "http://www.netflix.com/title/1"),
+            network = ChannelDto(name = "Mesmo link", officialSite = "https://www.netflix.com/title/1/"),
+        )
+
+        assertEquals(listOf(StreamingOption("Netflix", "https://www.netflix.com/title/1")), dto.streamingOptions())
+    }
+
+    @Test
+    fun `sem canal com link usa o site oficial`() {
+        val dto = ShowDto(id = 1, name = "x", network = ChannelDto(name = "BBC"), officialSite = "https://www.bbc.co.uk/pat")
+
+        assertEquals(listOf(StreamingOption("bbc.co.uk", "https://www.bbc.co.uk/pat")), dto.streamingOptions())
+    }
+
+    @Test
+    fun `sem nenhum link a lista fica vazia`() {
+        assertTrue(ShowDto(id = 1, name = "x").streamingOptions().isEmpty())
+        assertEquals("netflix.com", hostName("https://www.netflix.com/title/1"))
     }
 }

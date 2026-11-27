@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -40,6 +41,7 @@ fun PillButton(
     style: PillStyle = PillStyle.Solid,
     enabled: Boolean = true,
     trailingArrow: Boolean = false,
+    leadingPlay: Boolean = false,
 ) {
     val c = Series.colors
     val (bg, fg, border) = when (style) {
@@ -61,12 +63,30 @@ fun PillButton(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(horizontal = 22.dp, vertical = 14.dp),
         ) {
+            if (leadingPlay) {
+                PlayIcon(fg)
+                Spacer(Modifier.width(10.dp))
+            }
             Text(text, style = Series.type.button, color = fg)
             if (trailingArrow) {
                 Spacer(Modifier.width(10.dp))
                 ArrowOutIcon(fg)
             }
         }
+    }
+}
+
+/** Triângulo de "play" do botão Assistir. */
+@Composable
+fun PlayIcon(color: Color) {
+    Canvas(Modifier.size(12.dp)) {
+        val path = Path().apply {
+            moveTo(size.width * 0.15f, 0f)
+            lineTo(size.width, size.height / 2f)
+            lineTo(size.width * 0.15f, size.height)
+            close()
+        }
+        drawPath(path, color)
     }
 }
 

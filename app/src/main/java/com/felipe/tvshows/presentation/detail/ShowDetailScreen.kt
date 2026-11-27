@@ -71,6 +71,7 @@ import coil.compose.AsyncImage
 import com.felipe.tvshows.R
 import com.felipe.tvshows.domain.model.ErrorKind
 import com.felipe.tvshows.domain.model.Show
+import com.felipe.tvshows.domain.model.StreamingOption
 import com.felipe.tvshows.presentation.components.ArrowDir
 import com.felipe.tvshows.presentation.components.CircleIconButton
 import com.felipe.tvshows.presentation.components.HairlineProgress
@@ -90,6 +91,8 @@ data class DetailActions(
     val onBack: () -> Unit,
     val onOpenUrl: (url: String) -> Unit,
     val onOpenShow: (showId: Int) -> Unit,
+    val onOpenStreaming: (StreamingOption) -> Unit,
+    val isAppInstalled: (url: String) -> Boolean,
 )
 
 @Composable
@@ -238,13 +241,17 @@ fun ShowDetailScreen(
             ) {
                 RevealText(show.name, Series.type.display, baseDelayMillis = 220, animate = animateEntrance)
                 Facts(show, Modifier.rise(320, animateEntrance))
-                PillButton(
-                    text = stringResource(R.string.detail_more_info),
-                    onClick = { actions.onOpenUrl(show.url) },
-                    style = PillStyle.Solid,
-                    trailingArrow = true,
-                    modifier = Modifier.fillMaxWidth().rise(400, animateEntrance),
-                )
+                Column(Modifier.rise(400, animateEntrance), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    // Com opção de streaming, "Assistir" vira o botão principal e "Mais informações" o secundário.
+                    StreamingButton(show.streamingOptions, actions.onOpenStreaming, actions.isAppInstalled)
+                    PillButton(
+                        text = stringResource(R.string.detail_more_info),
+                        onClick = { actions.onOpenUrl(show.url) },
+                        style = if (show.streamingOptions.isEmpty()) PillStyle.Solid else PillStyle.Outline,
+                        trailingArrow = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
                 Column(Modifier.rise(440, animateEntrance), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                     extras()
                 }
