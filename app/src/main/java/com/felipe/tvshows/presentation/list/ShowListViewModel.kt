@@ -45,8 +45,8 @@ class ShowListViewModel(
     val uiState: StateFlow<ShowListUiState> = _uiState.asStateFlow()
 
     /**
-     * Easter egg: o leque do topo mostra as séries favoritas do autor. É um fluxo separado
-     * da lista principal; se falhar, fica vazio e a tela usa as séries da busca no leque.
+     * Easter egg: o carrossel do topo mostra as séries favoritas do autor. É um fluxo separado
+     * da lista principal; se falhar, fica vazio e a tela usa as séries da busca no carrossel.
      */
     private val _favorites = MutableStateFlow<List<Show>>(emptyList())
     val favorites: StateFlow<List<Show>> = _favorites.asStateFlow()

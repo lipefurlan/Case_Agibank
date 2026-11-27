@@ -33,7 +33,7 @@ import com.felipe.tvshows.presentation.theme.Series
 const val POSTER_RATIO = 210f / 295f
 
 /**
- * Pôster reutilizável (lista, leque, detalhe e o pôster que "voa").
+ * Pôster reutilizável (lista, carrossel, detalhe e o pôster que "voa").
  * - Com imagem: Coil baixa e guarda em cache (memória + disco).
  * - Sem imagem (ou se falhar): iniciais da série + selo "sem imagem" sobre o hachurado.
  *

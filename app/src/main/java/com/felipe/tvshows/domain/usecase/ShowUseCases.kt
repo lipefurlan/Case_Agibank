@@ -43,7 +43,7 @@ class GetSimilarShowsUseCase(private val repository: ShowRepository) {
     }
 }
 
-/** Easter egg: as séries favoritas do autor no leque do topo. */
+/** Easter egg: as séries favoritas do autor no carrossel do topo. */
 class GetFavoriteShowsUseCase(private val repository: ShowRepository) {
     suspend operator fun invoke(): List<Show> = repository.getFavorites(FAVORITES)
 
