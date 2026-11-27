@@ -39,6 +39,15 @@ class RecommendShowsUseCaseTest {
     }
 
     @Test
+    fun `so recomenda idiomas que aparecem na busca`() {
+        val results = listOf(show(1, genres = listOf("Drama"), language = "English"))
+        val english = show(2, "Silo", genres = listOf("Drama"), language = "English", popularity = 50)
+        val chinese = show(3, "Xian Ni", genres = listOf("Drama"), language = "Chinese", popularity = 99)
+
+        assertEquals(listOf(english), recommend(results, listOf(chinese, english)))
+    }
+
+    @Test
     fun `busca sem genero nao recomenda nada`() {
         assertTrue(recommend(listOf(show(1)), listOf(show(2, genres = listOf("Drama")))).isEmpty())
     }

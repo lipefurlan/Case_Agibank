@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -62,7 +63,7 @@ private fun TrendingItem(rank: Int, show: Show, onOpen: (Show, Rect?) -> Unit) {
             .clickable(role = Role.Button, onClickLabel = openLabel) { onOpen(show, bounds) }
             .semantics(mergeDescendants = true) { },
     ) {
-        Box {
+        Box(Modifier.fillMaxWidth()) {
             Text(
                 rank.toString(),
                 style = Series.type.display.copy(
@@ -71,7 +72,7 @@ private fun TrendingItem(rank: Int, show: Show, onOpen: (Show, Rect?) -> Unit) {
                     fontSize = 96.sp,
                     lineHeight = 96.sp,
                     letterSpacing = (-4).sp,
-                    color = c.line2,
+                    color = c.muted.copy(alpha = 0.55f),
                 ),
                 modifier = Modifier.align(Alignment.BottomStart).offset(x = (-4).dp, y = 14.dp),
             )

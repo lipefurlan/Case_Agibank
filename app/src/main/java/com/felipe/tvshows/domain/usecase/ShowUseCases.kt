@@ -56,7 +56,8 @@ class GetAiringThisWeekUseCase(private val repository: ShowRepository) {
  *
  * Conta quantas vezes cada gênero aparece nos resultados (busca por "postman" = muito
  * Children e Comedy). Cada candidata ganha a soma dos pesos dos seus gêneros; empate se
- * resolve pela popularidade. Fica de fora quem já está nos resultados ou não divide gênero.
+ * resolve pela popularidade. Fica de fora quem já está nos resultados, quem não divide gênero
+ * e quem é de um idioma que não aparece na busca (buscou em inglês, não recomenda anime chinês).
  * É uma função pura (sem rede), então o teste é direto.
  */
 class RecommendShowsUseCase {
@@ -66,9 +67,11 @@ class RecommendShowsUseCase {
         val genreWeight = results.flatMap { it.genres }.groupingBy { it }.eachCount()
         if (genreWeight.isEmpty()) return emptyList()
         val taken = results.mapTo(HashSet()) { it.id }
+        val languages = results.mapNotNullTo(HashSet()) { it.language }
         return candidates
             .asSequence()
             .filter { it.id !in taken }
+            .filter { languages.isEmpty() || it.language in languages }
             .map { it to it.genres.sumOf { genre -> genreWeight[genre] ?: 0 } }
             .filter { (_, score) -> score > 0 }
             .sortedWith(compareByDescending<Pair<Show, Int>> { it.second }.thenByDescending { it.first.popularity ?: 0 })

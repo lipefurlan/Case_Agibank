@@ -9,6 +9,7 @@ fun show(
     genres: List<String> = emptyList(),
     rating: Double? = null,
     popularity: Int? = null,
+    language: String? = null,
 ) = Show(
     id = id,
     name = name,
@@ -18,4 +19,5 @@ fun show(
     genres = genres,
     rating = rating,
     popularity = popularity,
+    language = language,
 )
