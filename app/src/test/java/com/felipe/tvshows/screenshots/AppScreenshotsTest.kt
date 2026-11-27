@@ -76,12 +76,15 @@ class AppScreenshotsTest {
 
     private lateinit var shows: List<Show>
     private lateinit var favorites: List<Show>
+    private lateinit var airing: List<Show>
 
     @Before
     fun setUp() {
         assumeTrue(System.getProperty("screenshots.enabled") == "true")
         runBlocking {
             shows = api.searchShows("postman").map { it.show.toDomain() }
+            airing = com.felipe.tvshows.data.repository.lastDays(7).flatMap { d -> api.getSchedule("US", d) + api.getWebSchedule(d) }.mapNotNull { it.anyShow?.toDomain() }
+                .filter { it.imageUrl != null }.distinctBy { it.id }.sortedWith(compareByDescending<Show> { it.popularity ?: 0 }.thenByDescending { it.rating ?: 0.0 })
             favorites = GetFavoriteShowsUseCase.FAVORITES.mapNotNull { runCatching { api.singleSearch(it).toDomain() }.getOrNull() }
         }
     }
@@ -113,11 +116,18 @@ class AppScreenshotsTest {
     @Test fun lista_claro() = list("01-lista-claro", dark = false)
     @Test fun lista_escuro() = list("02-lista-escuro", dark = true)
 
+    @Test @Config(qualifiers = "+h3600dp") fun lista_longa() = list("06-lista-longa", dark = false)
+
     private fun list(name: String, dark: Boolean) {
-        installImages((shows + favorites).map { it.imageUrl })
+        val trending = airing.take(10)
+        val recommended = com.felipe.tvshows.domain.usecase.RecommendShowsUseCase()(shows, airing + favorites)
+        installImages((shows + favorites + trending + recommended).map { it.imageUrl })
         shoot(name) {
             SeriesTheme(darkTheme = dark) {
-                ShowListScreen(ShowListUiState.Success(shows), favorites, "postman", onRetry = {}, onOpenShow = { _, _ -> })
+                ShowListScreen(
+                    ShowListUiState.Success(shows), favorites, "postman", onRetry = {}, onOpenShow = { _, _ -> },
+                    trending = trending, recommended = recommended,
+                )
             }
         }
     }
