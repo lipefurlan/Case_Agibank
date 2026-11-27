@@ -71,4 +71,31 @@
     <string name="detail_watch_app">App instalado</string>
     <string name="detail_watch_browser">Abre no navegador</string>
     <string name="detail_watch_cancel">Cancelar</string>
+
+    <!-- Extra: IA -->
+    <string name="ai_ask">Vale a pena assistir?</string>
+    <string name="ai_result_label">Opinião da IA</string>
+    <string name="ai_loading">A IA está pensando…</string>
+    <string name="ai_verdict_yes">Vale sim</string>
+    <string name="ai_verdict_maybe">Depende</string>
+    <string name="ai_verdict_skip">Pode pular</string>
+    <string name="ai_footer">Claude via seu backend · baseado na sinopse e em %1$d reviews</string>
+    <string name="ai_error">A IA não respondeu agora. O resto do app continua funcionando.</string>
+    <string name="ai_unavailable">A IA está indisponível no momento.</string>
+    <string name="ai_limit">Você atingiu o limite de perguntas de hoje.</string>
+
+    <!-- Extra: reviews -->
+    <string name="reviews_label">Reviews</string>
+    <string name="reviews_empty">Ninguém avaliou ainda. Seja o primeiro.</string>
+    <string name="reviews_average">%1$s de 5 · %2$d avaliações</string>
+    <string name="reviews_yours">Sua review</string>
+    <string name="reviews_hint">O que achou? (opcional)</string>
+    <string name="reviews_send">Publicar review</string>
+    <string name="reviews_update">Atualizar review</string>
+    <string name="reviews_send_error">Não foi possível publicar. Tente de novo.</string>
+    <string name="reviews_star">%1$d estrelas</string>
+    <string name="reviews_error">Não foi possível carregar as reviews.</string>
+    <string name="reviews_anonymous">Anônimo</string>
+    <string name="reviews_mine_tag">Você</string>
+    <string name="reviews_anonymous_note">Sem login: o app gera um id anônimo para este aparelho.</string>
 </resources>

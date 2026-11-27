@@ -2,7 +2,14 @@ package com.felipe.tvshows.presentation.detail
 
 import com.felipe.tvshows.domain.model.CastMember
 import com.felipe.tvshows.domain.model.ErrorKind
+import com.felipe.tvshows.domain.model.Insight
+import com.felipe.tvshows.domain.model.ReviewSummary
 import com.felipe.tvshows.domain.model.ShowExtras
+import com.felipe.tvshows.domain.model.Verdict
+import com.felipe.tvshows.domain.repository.AiUnavailableException
+import com.felipe.tvshows.domain.repository.InsightRepository
+import com.felipe.tvshows.domain.repository.RateLimitedException
+import com.felipe.tvshows.domain.repository.ReviewRepository
 import com.felipe.tvshows.domain.repository.ShowRepository
 import com.felipe.tvshows.domain.usecase.GetShowExtrasUseCase
 import com.felipe.tvshows.domain.usecase.GetShowUseCase
@@ -10,6 +17,8 @@ import com.felipe.tvshows.domain.usecase.GetSimilarShowsUseCase
 import com.felipe.tvshows.testutil.MainDispatcherRule
 import com.felipe.tvshows.testutil.show
 import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -25,12 +34,16 @@ class ShowDetailViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val showRepository: ShowRepository = mockk()
+    private val insightRepository: InsightRepository = mockk { every { isEnabled } returns false }
+    private val reviewRepository: ReviewRepository = mockk { every { isEnabled } returns false }
 
     private fun viewModel(id: Int = 1) = ShowDetailViewModel(
         id,
         GetShowUseCase(showRepository),
         GetShowExtrasUseCase(showRepository),
         GetSimilarShowsUseCase(showRepository),
+        insightRepository,
+        reviewRepository,
     )
 
     @Before
@@ -106,5 +119,83 @@ class ShowDetailViewModelTest {
         coEvery { showRepository.cachedShows() } returns listOf(current, drama, show(3, "Comedy", genres = listOf("Comedy")))
 
         assertEquals(listOf(drama), viewModel().similar.value)
+    }
+
+    @Test
+    fun `sem backend a IA e as reviews ficam escondidas`() = runTest {
+        coEvery { showRepository.getShow(1) } returns show(1)
+
+        val vm = viewModel()
+
+        assertEquals(InsightUiState.Hidden, vm.insight.value)
+        assertEquals(ReviewsUiState.Hidden, vm.reviews.value)
+        coVerify(exactly = 0) { reviewRepository.getReviews(any()) }
+    }
+
+    @Test
+    fun `IA responde com veredito e o estado vira Ready`() = runTest {
+        val insight = Insight("Vale, é uma série leve.", Verdict.YES)
+        every { insightRepository.isEnabled } returns true
+        coEvery { showRepository.getShow(1) } returns show(1)
+        coEvery { insightRepository.getInsight(any(), "pt") } returns insight
+
+        val vm = viewModel()
+        vm.askInsight("pt")
+
+        assertEquals(InsightUiState.Ready(insight), vm.insight.value)
+    }
+
+    @Test
+    fun `limite da IA vira Error LIMIT e o detalhe continua`() = runTest {
+        every { insightRepository.isEnabled } returns true
+        coEvery { showRepository.getShow(1) } returns show(1)
+        coEvery { insightRepository.getInsight(any(), any()) } throws RateLimitedException()
+
+        val vm = viewModel()
+        vm.askInsight("en")
+
+        assertEquals(InsightUiState.Error(InsightFailure.LIMIT), vm.insight.value)
+        assertTrue(vm.uiState.value is ShowDetailUiState.Success)
+    }
+
+    @Test
+    fun `IA fora do ar vira Error UNAVAILABLE`() = runTest {
+        every { insightRepository.isEnabled } returns true
+        coEvery { showRepository.getShow(1) } returns show(1)
+        coEvery { insightRepository.getInsight(any(), any()) } throws AiUnavailableException()
+
+        val vm = viewModel()
+        vm.askInsight("pt")
+
+        assertEquals(InsightUiState.Error(InsightFailure.UNAVAILABLE), vm.insight.value)
+    }
+
+    @Test
+    fun `publicar review atualiza a lista`() = runTest {
+        val empty = ReviewSummary(average = null, count = 0, reviews = emptyList())
+        val after = ReviewSummary(average = 5.0, count = 1, reviews = emptyList())
+        every { reviewRepository.isEnabled } returns true
+        coEvery { showRepository.getShow(1) } returns show(1)
+        coEvery { reviewRepository.getReviews(1) } returns empty
+        coEvery { reviewRepository.saveReview(1, 5, "Ótima") } returns after
+
+        val vm = viewModel()
+        vm.saveReview(5, "Ótima")
+
+        assertEquals(ReviewsUiState.Ready(after), vm.reviews.value)
+    }
+
+    @Test
+    fun `falha ao publicar mantem as reviews e avisa`() = runTest {
+        val summary = ReviewSummary(average = 4.0, count = 1, reviews = emptyList())
+        every { reviewRepository.isEnabled } returns true
+        coEvery { showRepository.getShow(1) } returns show(1)
+        coEvery { reviewRepository.getReviews(1) } returns summary
+        coEvery { reviewRepository.saveReview(any(), any(), any()) } throws IOException()
+
+        val vm = viewModel()
+        vm.saveReview(3, null)
+
+        assertEquals(ReviewsUiState.Ready(summary, sending = false, sendFailed = true), vm.reviews.value)
     }
 }

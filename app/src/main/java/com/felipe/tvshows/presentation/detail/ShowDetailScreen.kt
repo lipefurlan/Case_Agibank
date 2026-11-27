@@ -50,6 +50,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -104,6 +105,10 @@ fun ShowDetailRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val extras by viewModel.extras.collectAsStateWithLifecycle()
     val similar by viewModel.similar.collectAsStateWithLifecycle()
+    val insight by viewModel.insight.collectAsStateWithLifecycle()
+    val reviews by viewModel.reviews.collectAsStateWithLifecycle()
+    // Idioma atual do app para a IA responder igual: "pt" ou "en".
+    val language = LocalConfiguration.current.locales[0].language.let { if (it == "pt") "pt" else "en" }
 
     when (val s = state) {
         ShowDetailUiState.Loading -> Column(Modifier.fillMaxSize().background(Series.colors.sheet).statusBarsPadding()) {
@@ -131,8 +136,13 @@ fun ShowDetailRoute(
             paragraphs = s.paragraphs,
             startBounds = startBounds,
             actions = actions,
+            extras = {
+                val reviewCount = (reviews as? ReviewsUiState.Ready)?.summary?.count ?: 0
+                InsightSection(insight, reviewCount, onAsk = { viewModel.askInsight(language) })
+            },
             belowSummary = {
                 CastSection(extras)
+                ReviewsSection(reviews, onSave = viewModel::saveReview, onRetry = viewModel::loadReviews)
                 SimilarSection(similar, onOpen = { actions.onOpenShow(it.id) })
             },
         )
