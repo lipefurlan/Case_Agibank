@@ -8,12 +8,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,6 +49,7 @@ import com.felipe.tvshows.domain.model.ShowExtras
 import com.felipe.tvshows.domain.model.Show
 import com.felipe.tvshows.presentation.components.ShowPoster
 import com.felipe.tvshows.presentation.theme.Series
+import java.util.Locale
 
 /*
  * Blocos extras do detalhe (protótipo v3): elenco com fotos, contagem de episódios e
@@ -77,14 +82,14 @@ private fun CastFace(member: CastMember) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
         modifier = Modifier
-            .width(72.dp)
+            .width(84.dp)
             // Para o leitor de tela: um item só, "Fulano, como Personagem".
             .clearAndSetSemantics { contentDescription = description },
     ) {
         var failed by remember(member.imageUrl) { mutableStateOf(false) }
         Box(
             Modifier
-                .size(60.dp)
+                .size(72.dp)
                 .clip(CircleShape)
                 .background(c.hatch)
                 .border(1.dp, c.line, CircleShape),
@@ -96,7 +101,7 @@ private fun CastFace(member: CastMember) {
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     onError = { failed = true },
-                    modifier = Modifier.size(60.dp),
+                    modifier = Modifier.size(72.dp),
                 )
             } else {
                 Text(initials(member.name), style = Series.type.mono.copy(color = c.ink2, fontSize = 14.sp))
@@ -142,30 +147,74 @@ private fun EpisodesRow(extras: ShowExtras) {
 @Composable
 fun SimilarSection(shows: List<Show>, onOpen: (Show) -> Unit, modifier: Modifier = Modifier) {
     if (shows.isEmpty()) return
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionLabel(stringResource(R.string.detail_similar))
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), contentPadding = PaddingValues(end = 18.dp)) {
-            items(shows, key = { it.id }) { show ->
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier
-                        .width(92.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable(role = Role.Button, onClickLabel = stringResource(R.string.list_open_show, show.name)) { onOpen(show) },
-                ) {
-                    ShowPoster(imageUrl = show.imageUrl, name = show.name, corner = 12.dp, initialsSize = 20.sp, modifier = Modifier.fillMaxWidth())
-                    Text(
-                        show.name,
-                        style = Series.type.small.copy(color = Series.colors.ink),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.height(34.dp),
+    // Duas séries por "página": cards maiores e um gesto por par, já que são no máximo 6.
+    val pages = remember(shows) { shows.chunked(SIMILAR_PER_PAGE) }
+    val pagerState = rememberPagerState { pages.size }
+    Column(modifier.padding(end = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Box(Modifier.weight(1f)) { SectionLabel(stringResource(R.string.detail_similar)) }
+            if (pages.size > 1) {
+                Text(
+                    String.format(Locale.ROOT, "%02d / %02d", pagerState.currentPage + 1, pages.size),
+                    style = Series.type.mono.copy(fontSize = 11.sp, color = Series.colors.muted),
+                )
+            }
+        }
+        HorizontalPager(
+            state = pagerState,
+            pageSpacing = 12.dp,
+            verticalAlignment = Alignment.Top,
+            key = { pages[it].first().id },
+        ) { page ->
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                pages[page].forEach { show -> SimilarCard(show, onOpen, Modifier.weight(1f)) }
+                // Página com uma série só: o espaço vazio mantém o card do mesmo tamanho.
+                repeat(SIMILAR_PER_PAGE - pages[page].size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+        if (pages.size > 1) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth().height(2.dp)) {
+                repeat(pages.size) { k ->
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clip(RoundedCornerShape(1.dp))
+                            .background(if (k == pagerState.currentPage) Series.colors.accent else Series.colors.line),
                     )
                 }
             }
         }
     }
 }
+
+@Composable
+private fun SimilarCard(show: Show, onOpen: (Show) -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        // Sem clip no card inteiro: ele cortava a primeira letra da última linha no canto arredondado.
+        modifier = modifier
+            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.list_open_show, show.name)) { onOpen(show) },
+    ) {
+        ShowPoster(imageUrl = show.imageUrl, name = show.name, corner = 14.dp, initialsSize = 28.sp, modifier = Modifier.fillMaxWidth())
+        Text(
+            show.name,
+            style = Series.type.cardTitle,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        val meta = listOfNotNull(
+            show.genres.firstOrNull(),
+            show.premieredYear,
+            show.rating?.let { String.format(Locale.ROOT, "★ %.1f", it) },
+        ).joinToString(" · ")
+        if (meta.isNotEmpty()) {
+            Text(meta, style = Series.type.small, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+private const val SIMILAR_PER_PAGE = 2
 
 @Composable
 private fun SectionLabel(text: String) {
