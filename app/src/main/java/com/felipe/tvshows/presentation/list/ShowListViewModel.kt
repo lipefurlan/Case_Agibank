@@ -3,6 +3,7 @@ package com.felipe.tvshows.presentation.list
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.felipe.tvshows.domain.model.Show
+import com.felipe.tvshows.domain.usecase.GetCatalogPageUseCase
 import com.felipe.tvshows.domain.usecase.GetFavoriteShowsUseCase
 import com.felipe.tvshows.domain.usecase.SearchShowsUseCase
 import com.felipe.tvshows.util.toErrorKind
@@ -27,6 +28,7 @@ import kotlinx.coroutines.launch
 class ShowListViewModel(
     private val searchShows: SearchShowsUseCase,
     private val getFavoriteShows: GetFavoriteShowsUseCase,
+    private val getCatalogPage: GetCatalogPageUseCase,
 ) : ViewModel() {
 
     /**
@@ -51,10 +53,16 @@ class ShowListViewModel(
     private val _favorites = MutableStateFlow<List<Show>>(emptyList())
     val favorites: StateFlow<List<Show>> = _favorites.asStateFlow()
 
+    /** Catálogo da seção "Explorar", página a página (veja [loadMoreCatalog]). */
+    private val _catalog = MutableStateFlow(CatalogState())
+    val catalog: StateFlow<CatalogState> = _catalog.asStateFlow()
+    private var nextCatalogPage = 0
+
     private var loadJob: Job? = null
 
     init {
         load()
+        loadMoreCatalog()
         viewModelScope.launch {
             _favorites.value = try {
                 getFavoriteShows()
@@ -93,6 +101,33 @@ class ShowListViewModel(
         _searchedTerm.value = _query.value.trim().ifEmpty { DEFAULT_QUERY }
         loadJob = null
         load()
+    }
+
+    /**
+     * Rolagem infinita: a tela chama quando o usuário chega perto do fim da lista.
+     * Ignora chamadas repetidas enquanto uma página carrega ou depois do fim do catálogo.
+     * Depois de uma falha, a próxima chamada (botão "Tentar de novo") tenta a mesma página.
+     */
+    fun loadMoreCatalog() {
+        val current = _catalog.value
+        if (current.loading || current.endReached) return
+        _catalog.value = current.copy(loading = true, failed = false)
+        viewModelScope.launch {
+            _catalog.value = try {
+                val page = getCatalogPage(nextCatalogPage)
+                if (page == null) {
+                    _catalog.value.copy(loading = false, endReached = true)
+                } else {
+                    nextCatalogPage++
+                    val known = _catalog.value.shows.mapTo(HashSet()) { it.id }
+                    _catalog.value.copy(loading = false, shows = _catalog.value.shows + page.filter { it.id !in known })
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _catalog.value.copy(loading = false, failed = true)
+            }
+        }
     }
 
     private fun load() {

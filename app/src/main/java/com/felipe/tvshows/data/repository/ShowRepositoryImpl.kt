@@ -14,6 +14,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import retrofit2.HttpException
 
 /**
  * Implementação que fala com o TVmaze e guarda a última busca em memória.
@@ -35,6 +36,18 @@ class ShowRepositoryImpl(
 
     override suspend fun searchShows(query: String): List<Show> = withContext(ioDispatcher) {
         val shows = api.searchShows(query).map { it.show.toDomain() }
+        mutex.withLock { shows.forEach { cache[it.id] = it } }
+        shows
+    }
+
+    override suspend fun getCatalogPage(page: Int): List<Show>? = withContext(ioDispatcher) {
+        val dtos = try {
+            api.getShowsPage(page)
+        } catch (e: HttpException) {
+            // 404 = não há mais páginas. Qualquer outro código é erro de verdade.
+            if (e.code() == 404) return@withContext null else throw e
+        }
+        val shows = dtos.map { it.toDomain() }.filter { it.imageUrl != null }
         mutex.withLock { shows.forEach { cache[it.id] = it } }
         shows
     }

@@ -16,6 +16,13 @@ interface TvMazeApi {
     @GET("search/shows")
     suspend fun searchShows(@Query("q") query: String): List<SearchResultDto>
 
+    /**
+     * Catálogo inteiro do TVmaze, 250 séries por página, na ordem de cadastro (sem filtro).
+     * Depois da última página a API responde 404. Usado na seção "Explorar" (rolagem infinita).
+     */
+    @GET("shows")
+    suspend fun getShowsPage(@Query("page") page: Int): List<ShowDto>
+
     /** Melhor resultado para um nome (usado no carrossel de favoritas do topo). */
     @GET("singlesearch/shows")
     suspend fun singleSearch(@Query("q") name: String): ShowDto

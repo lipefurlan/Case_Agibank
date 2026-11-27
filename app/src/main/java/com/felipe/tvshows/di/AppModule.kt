@@ -10,6 +10,7 @@ import com.felipe.tvshows.data.repository.ShowRepositoryImpl
 import com.felipe.tvshows.domain.repository.InsightRepository
 import com.felipe.tvshows.domain.repository.ReviewRepository
 import com.felipe.tvshows.domain.repository.ShowRepository
+import com.felipe.tvshows.domain.usecase.GetCatalogPageUseCase
 import com.felipe.tvshows.domain.usecase.GetFavoriteShowsUseCase
 import com.felipe.tvshows.domain.usecase.GetShowExtrasUseCase
 import com.felipe.tvshows.domain.usecase.GetShowUseCase
@@ -98,6 +99,7 @@ val repositoryModule = module {
     factory { SearchShowsUseCase(get()) }
     factory { GetShowUseCase(get()) }
     factory { GetFavoriteShowsUseCase(get()) }
+    factory { GetCatalogPageUseCase(get()) }
     factory { GetShowExtrasUseCase(get()) }
     factory { GetSimilarShowsUseCase(get()) }
     // Sem backendUrl no local.properties, os dois ficam desligados e a tela esconde as seções.
@@ -106,7 +108,7 @@ val repositoryModule = module {
 }
 
 val viewModelModule = module {
-    viewModel { ShowListViewModel(get(), get()) }
+    viewModel { ShowListViewModel(get(), get(), get()) }
     // O showId chega do Fragment via parametersOf(showId); o resto o Koin resolve com get().
     viewModel { params -> ShowDetailViewModel(showId = params.get(), get(), get(), get(), get(), get()) }
 }

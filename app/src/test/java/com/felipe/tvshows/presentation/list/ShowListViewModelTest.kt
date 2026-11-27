@@ -2,6 +2,7 @@ package com.felipe.tvshows.presentation.list
 
 import com.felipe.tvshows.domain.model.ErrorKind
 import com.felipe.tvshows.domain.repository.ShowRepository
+import com.felipe.tvshows.domain.usecase.GetCatalogPageUseCase
 import com.felipe.tvshows.domain.usecase.GetFavoriteShowsUseCase
 import com.felipe.tvshows.domain.usecase.SearchShowsUseCase
 import com.felipe.tvshows.testutil.MainDispatcherRule
@@ -32,12 +33,14 @@ class ShowListViewModelTest {
 
     private val repository: ShowRepository = mockk()
 
-    private fun viewModel() = ShowListViewModel(SearchShowsUseCase(repository), GetFavoriteShowsUseCase(repository))
+    private fun viewModel() = ShowListViewModel(SearchShowsUseCase(repository), GetFavoriteShowsUseCase(repository), GetCatalogPageUseCase(repository))
 
     @Before
     fun setUp() {
         // O leque de favoritas (easter egg) é um fluxo à parte; por padrão volta vazio.
         coEvery { repository.getFavorites(any()) } returns emptyList()
+        // O catálogo ("Explorar") também é à parte; por padrão já está no fim.
+        coEvery { repository.getCatalogPage(any()) } returns null
     }
 
     @Test
@@ -154,5 +157,39 @@ class ShowListViewModelTest {
 
         assertEquals(ShowListUiState.Empty, viewModel.uiState.value)
         coVerify(exactly = 1) { repository.searchShows("xyz") }
+    }
+
+    @Test
+    fun `explorar carrega a primeira pagina e a seguinte sob demanda`() = runTest {
+        coEvery { repository.searchShows(any()) } returns listOf(show())
+        coEvery { repository.getCatalogPage(0) } returns listOf(show(10, "A"), show(11, "B"))
+        coEvery { repository.getCatalogPage(1) } returns listOf(show(11, "B"), show(12, "C"))
+        coEvery { repository.getCatalogPage(2) } returns null
+
+        val viewModel = viewModel()
+        assertEquals(listOf(10, 11), viewModel.catalog.value.shows.map { it.id })
+
+        viewModel.loadMoreCatalog()
+        // A série repetida entre páginas não aparece duas vezes.
+        assertEquals(listOf(10, 11, 12), viewModel.catalog.value.shows.map { it.id })
+
+        viewModel.loadMoreCatalog()
+        assertEquals(true, viewModel.catalog.value.endReached)
+
+        viewModel.loadMoreCatalog() // depois do fim, não chama de novo
+        coVerify(exactly = 1) { repository.getCatalogPage(2) }
+    }
+
+    @Test
+    fun `explorar com falha marca erro e tenta a mesma pagina de novo`() = runTest {
+        coEvery { repository.searchShows(any()) } returns listOf(show())
+        coEvery { repository.getCatalogPage(0) } throws IOException() andThen listOf(show(10, "A"))
+
+        val viewModel = viewModel()
+        assertEquals(true, viewModel.catalog.value.failed)
+
+        viewModel.loadMoreCatalog()
+        assertEquals(false, viewModel.catalog.value.failed)
+        assertEquals(listOf(10), viewModel.catalog.value.shows.map { it.id })
     }
 }

@@ -46,6 +46,10 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import kotlinx.coroutines.flow.distinctUntilChanged
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -94,6 +98,7 @@ fun ShowListRoute(
     val favorites by viewModel.favorites.collectAsStateWithLifecycle()
     val searchText by viewModel.query.collectAsStateWithLifecycle()
     val searchedTerm by viewModel.searchedTerm.collectAsStateWithLifecycle()
+    val catalog by viewModel.catalog.collectAsStateWithLifecycle()
     ShowListScreen(
         state = state,
         favorites = favorites,
@@ -103,6 +108,8 @@ fun ShowListRoute(
         searchText = searchText,
         onSearchTextChange = viewModel::onQueryChange,
         onSearch = viewModel::searchNow,
+        catalog = catalog,
+        onLoadMoreCatalog = viewModel::loadMoreCatalog,
     )
 }
 
@@ -116,6 +123,8 @@ fun ShowListScreen(
     searchText: String = "",
     onSearchTextChange: (String) -> Unit = {},
     onSearch: () -> Unit = {},
+    catalog: CatalogState = CatalogState(),
+    onLoadMoreCatalog: () -> Unit = {},
 ) {
     val c = Series.colors
     // A animação de entrada (cards "sendo distribuídos") roda uma vez só.
@@ -175,6 +184,9 @@ fun ShowListScreen(
                     shows = state.shows,
                     fanShows = hero.shows,
                     fanLabel = stringResource(if (hero.fromSearch) R.string.list_hero_featured else R.string.list_hero_favorites),
+                    query = query,
+                    catalog = catalog,
+                    onLoadMoreCatalog = onLoadMoreCatalog,
                     animate = !introPlayed,
                     onOpenShow = onOpenShow,
                 )
@@ -216,17 +228,40 @@ private fun AppBar(
     }
 }
 
-/** Grade de 2 colunas. O carrossel do topo e o rótulo "Todas as séries" entram como itens de largura total. */
+/**
+ * Grade de 2 colunas, de cima para baixo:
+ *   carrossel de favoritas -> "Resultados para “postman”" (a busca, até 10) -> "Explorar" (catálogo infinito).
+ * Rótulos, carrossel e rodapé entram como itens de largura total.
+ */
 @Composable
 private fun ShowGrid(
     shows: List<Show>,
     fanShows: List<Show>,
     fanLabel: String,
+    query: String,
+    catalog: CatalogState,
+    onLoadMoreCatalog: () -> Unit,
     animate: Boolean,
     onOpenShow: (Show, Rect?) -> Unit,
 ) {
     // rememberLazyGridState é "saveable": ao voltar do detalhe a rolagem continua onde estava.
     val gridState = rememberLazyGridState()
+    // A busca já mostra estas; no "Explorar" ficam só as outras.
+    val explore = remember(catalog.shows, shows) {
+        val inSearch = shows.mapTo(HashSet()) { it.id }
+        catalog.shows.filter { it.id !in inSearch }
+    }
+    // Rolagem infinita: quando faltam ~8 itens para o fim, pede a próxima página.
+    // snapshotFlow transforma o estado do Compose num Flow (como um Observable do RxJS).
+    val latestLoadMore by rememberUpdatedState(onLoadMoreCatalog)
+    LaunchedEffect(gridState) {
+        snapshotFlow {
+            val info = gridState.layoutInfo
+            (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - 8
+        }
+            .distinctUntilChanged()
+            .collect { nearEnd -> if (nearEnd) latestLoadMore() }
+    }
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         state = gridState,
@@ -239,7 +274,7 @@ private fun ShowGrid(
             HeroCarousel(shows = fanShows, label = fanLabel, onOpenShow = onOpenShow)
         }
         item(span = { GridItemSpan(maxLineSpan) }, key = "label", contentType = "label") {
-            Text(stringResource(R.string.list_all_shows).uppercase(), style = Series.type.label)
+            Text(stringResource(R.string.list_results_for, query).uppercase(), style = Series.type.label)
         }
         itemsIndexed(shows, key = { _, show -> show.id }, contentType = { _, _ -> "show" }) { index, show ->
             ShowCard(
@@ -248,6 +283,22 @@ private fun ShowGrid(
                 // Cada card entra um pouco depois do anterior, girando de leve (como cartas na mesa).
                 modifier = Modifier.rise(delayMillis = 260 + index * 55, enabled = animate, distance = 22.dp, rotation = -4f),
             )
+        }
+        if (explore.isNotEmpty() || catalog.loading) {
+            item(span = { GridItemSpan(maxLineSpan) }, key = "explore-label", contentType = "label") {
+                Text(
+                    stringResource(R.string.list_explore).uppercase(),
+                    style = Series.type.label,
+                    modifier = Modifier.padding(top = 14.dp),
+                )
+            }
+        }
+        // Chave com prefixo: a mesma série pode existir na busca e no catálogo, e a chave precisa ser única.
+        items(explore, key = { "c-${it.id}" }, contentType = { "show" }) { show ->
+            ShowCard(show = show, onOpen = onOpenShow)
+        }
+        item(span = { GridItemSpan(maxLineSpan) }, key = "explore-status") {
+            ExploreStatus(catalog, onRetry = onLoadMoreCatalog)
         }
         item(span = { GridItemSpan(maxLineSpan) }, key = "navbar") {
             Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
@@ -406,4 +457,25 @@ private fun VersionFooter(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxWidth(),
         textAlign = androidx.compose.ui.text.style.TextAlign.Center,
     )
+}
+
+/** Fim da seção "Explorar": carregando, erro com "tentar de novo" ou fim do catálogo. */
+@Composable
+private fun ExploreStatus(catalog: CatalogState, onRetry: () -> Unit) {
+    val c = Series.colors
+    val mono = Series.type.mono.copy(fontSize = 11.sp, color = c.muted)
+    Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
+        when {
+            catalog.loading -> Text(stringResource(R.string.list_loading), style = mono)
+            catalog.failed -> Text(
+                stringResource(R.string.list_explore_error),
+                style = mono.copy(color = c.accent),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(999.dp))
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onRetry)
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+            )
+            catalog.endReached -> Text(stringResource(R.string.list_explore_end), style = mono)
+        }
+    }
 }

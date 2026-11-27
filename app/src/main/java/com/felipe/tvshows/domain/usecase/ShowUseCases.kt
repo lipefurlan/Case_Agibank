@@ -43,6 +43,11 @@ class GetSimilarShowsUseCase(private val repository: ShowRepository) {
     }
 }
 
+/** Uma página do catálogo para a seção "Explorar". `null` = acabou o catálogo. */
+class GetCatalogPageUseCase(private val repository: ShowRepository) {
+    suspend operator fun invoke(page: Int): List<Show>? = repository.getCatalogPage(page)
+}
+
 /** Easter egg: as séries favoritas do autor no carrossel do topo. */
 class GetFavoriteShowsUseCase(private val repository: ShowRepository) {
     suspend operator fun invoke(): List<Show> = repository.getFavorites(FAVORITES)

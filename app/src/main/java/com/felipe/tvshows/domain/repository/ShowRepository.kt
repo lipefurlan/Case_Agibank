@@ -15,6 +15,12 @@ interface ShowRepository {
     suspend fun searchShows(query: String): List<Show>
 
     /**
+     * Uma página do catálogo do TVmaze (só as séries com pôster).
+     * Devolve `null` quando a página não existe mais: chegou ao fim do catálogo.
+     */
+    suspend fun getCatalogPage(page: Int): List<Show>?
+
+    /**
      * Séries favoritas do autor, buscadas pelo nome (easter egg do carrossel do topo).
      * Nunca lança exceção: as que falharem simplesmente ficam de fora.
      */
