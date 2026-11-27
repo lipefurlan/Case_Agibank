@@ -26,7 +26,9 @@ import java.time.Duration
 class ClaudeAiClient(private val props: AppProperties) : AiClient {
 
     private val client: AnthropicClient? by lazy {
-        props.anthropic.apiKey.takeIf { it.isNotBlank() }?.let {
+        // trim(): ao colar a chave no painel do Railway é comum vir um "\n" no fim,
+        // e o OkHttp recusa header com quebra de linha (IllegalArgumentException).
+        props.anthropic.apiKey.trim().takeIf { it.isNotBlank() }?.let {
             AnthropicOkHttpClient.builder()
                 .apiKey(it)
                 .timeout(Duration.ofSeconds(30))
@@ -113,6 +115,8 @@ class ClaudeAiClient(private val props: AppProperties) : AiClient {
         val response = try {
             api.messages().create(params)
         } catch (e: AnthropicException) { // rede, 429, 5xx, 4xx...
+            throw AiUnavailableException("Erro ao chamar a IA: ${e.javaClass.simpleName}", e)
+        } catch (e: IllegalArgumentException) { // config inválida (ex.: header malformado)
             throw AiUnavailableException("Erro ao chamar a IA: ${e.javaClass.simpleName}", e)
         }
 
