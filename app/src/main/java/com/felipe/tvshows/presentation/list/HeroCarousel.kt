@@ -11,9 +11,8 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +35,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -86,7 +86,7 @@ private const val HERO_INTERVAL_MS = 4000
  *   (`rotationY`), como cartas numa vitrine.
  * - Rodapé: rótulo ("Favoritas"/"Destaques"), contador "01 / 06" em mono, nome em Bricolage
  *   e barrinhas de progresso no estilo "stories" que mostram quanto falta para avançar.
- * - Arrastar para os lados troca de série; tocar no central abre o detalhe.
+ * - Arrastar para os lados troca de série; tocar no meio abre o detalhe; tocar nas bordas troca.
  *
  * Como antes, `position` é um número contínuo (3.4 = entre a série 3 e a 4). Cada pôster calcula
  * a distância `d` até o centro e daí posição, escala, inclinação e opacidade. Animar só
@@ -107,6 +107,9 @@ fun HeroCarousel(
     val position = remember(n) { Animatable(index.toFloat()) }
     val progress = remember(n) { Animatable(0f) }
     val scope = rememberCoroutineScope()
+    // O gesture handler vive mais que uma recomposição; assim ele sempre lê a lista e o callback atuais.
+    val latestShows by rememberUpdatedState(shows)
+    val latestOnOpen by rememberUpdatedState(onOpenShow)
     val bounds = remember { mutableStateMapOf<Int, Rect>() }
     var dragging by remember { mutableStateOf(false) }
 
@@ -155,6 +158,19 @@ fun HeroCarousel(
                 .clip(RoundedCornerShape(24.dp))
                 .background(c.sheet)
                 .border(1.dp, c.line, RoundedCornerShape(24.dp))
+                // Toque: no meio abre a série que está no centro; nas bordas troca para a vizinha.
+                // Fica no cartão inteiro (e não em cada pôster) para funcionar mesmo durante a animação.
+                .pointerInput(n) {
+                    detectTapGestures { offset ->
+                        val third = size.width / 3f
+                        when {
+                            offset.x < third * 0.6f -> settle(index - 1)
+                            offset.x > size.width - third * 0.6f -> settle(index + 1)
+                            else -> latestShows.getOrNull(index)?.let { latestOnOpen(it, bounds[index]) }
+                        }
+                    }
+                }
+                // Arraste: o dedo move o carrossel junto e, ao soltar, encaixa na série mais perto.
                 .pointerInput(n) {
                     var acc = 0f
                     val step = 150.dp.toPx()
@@ -193,7 +209,6 @@ fun HeroCarousel(
                 if (d < -n / 2f) d += n
                 val a = abs(d)
                 if (a <= 1.6f) {
-                    val isCenter = k == index
                     Box(
                         Modifier
                             .align(Alignment.TopCenter)
@@ -209,11 +224,7 @@ fun HeroCarousel(
                                 scaleY = s
                                 alpha = if (a <= 1f) 1f - a * 0.45f else (1.6f - a) / 0.6f * 0.55f
                             }
-                            .onGloballyPositioned { bounds[k] = it.boundsInWindow() }
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null,
-                            ) { if (isCenter) onOpenShow(show, bounds[k]) else settle(k) },
+                            .onGloballyPositioned { bounds[k] = it.boundsInWindow() },
                     ) {
                         ShowPoster(show.imageUrl, show.name, Modifier.fillMaxWidth(), corner = 14.dp)
                     }
