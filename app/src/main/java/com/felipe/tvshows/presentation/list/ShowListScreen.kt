@@ -64,6 +64,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.felipe.tvshows.BuildConfig
 import com.felipe.tvshows.R
 import com.felipe.tvshows.domain.model.ErrorKind
 import com.felipe.tvshows.domain.model.Show
@@ -247,7 +248,10 @@ private fun ShowGrid(
             )
         }
         item(span = { GridItemSpan(maxLineSpan) }, key = "navbar") {
-            Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+            Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                VersionFooter(Modifier.padding(top = 18.dp))
+                Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+            }
         }
     }
 }
@@ -380,4 +384,24 @@ private fun SearchIcon(color: Color) {
         drawCircle(color, radius = r, center = center, style = Stroke(w))
         drawLine(color, Offset(center.x + r * 0.72f, center.y + r * 0.72f), Offset(size.width * 0.95f, size.height * 0.95f), w, StrokeCap.Round)
     }
+}
+
+/**
+ * Rodapé discreto com a versão: "v1.0 · a26b9f4 · main".
+ * Os valores vêm do BuildConfig, gerado no build a partir do Git (veja app/build.gradle.kts).
+ */
+@Composable
+private fun VersionFooter(modifier: Modifier = Modifier) {
+    val text = remember {
+        listOf("v${BuildConfig.VERSION_NAME}", BuildConfig.GIT_SHA, BuildConfig.GIT_BRANCH)
+            .filter { it.isNotBlank() && it != "HEAD" }
+            .distinct()
+            .joinToString(" · ")
+    }
+    Text(
+        text,
+        style = Series.type.mono.copy(fontSize = 10.5.sp, color = Series.colors.muted),
+        modifier = modifier.fillMaxWidth(),
+        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+    )
 }

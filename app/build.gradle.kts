@@ -16,6 +16,18 @@ val localProps = Properties().apply {
 }
 val backendUrl: String = (localProps.getProperty("backendUrl") ?: System.getenv("BACKEND_URL") ?: "").trim()
 
+// Versão do Git que gerou o APK: o hash curto do commit (ex.: "a26b9f4") e a branch.
+// Aparece no rodapé da lista, para saber exatamente qual código está rodando no aparelho.
+// Sem git (ex.: ZIP baixado), cai para "local".
+fun git(vararg args: String): String = runCatching {
+    providers.exec {
+        commandLine("git", *args)
+        isIgnoreExitValue = true
+    }.standardOutput.asText.get().trim()
+}.getOrDefault("").ifBlank { "local" }
+val gitSha = git("rev-parse", "--short", "HEAD")
+val gitBranch = git("rev-parse", "--abbrev-ref", "HEAD")
+
 android {
     namespace = "com.felipe.tvshows"
     compileSdk = 35
@@ -29,6 +41,8 @@ android {
 
         buildConfigField("String", "TVMAZE_BASE_URL", "\"https://api.tvmaze.com/\"")
         buildConfigField("String", "BACKEND_URL", "\"$backendUrl\"")
+        buildConfigField("String", "GIT_SHA", "\"$gitSha\"")
+        buildConfigField("String", "GIT_BRANCH", "\"$gitBranch\"")
     }
 
     buildTypes {
