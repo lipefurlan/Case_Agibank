@@ -4,6 +4,8 @@ import android.os.Build
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -47,6 +49,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -73,6 +76,7 @@ import com.felipe.tvshows.presentation.theme.Series
 import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /** Tempo que cada série fica no centro antes de avançar sozinha. */
 private const val HERO_INTERVAL_MS = 4000
@@ -121,7 +125,11 @@ fun HeroCarousel(
         return x
     }
 
-    fun settle(to: Int) {
+    /**
+     * Leva o carrossel até `to`. `velocity` (em "séries por segundo") vem do arraste: a mola
+     * começa nessa velocidade, então o movimento continua o do dedo em vez de recomeçar do zero.
+     */
+    fun settle(to: Int, velocity: Float = 0f) {
         // Caminho mais curto no círculo (da última para a primeira anda 1 passo, não n-1).
         var delta = (to - index) % n
         if (delta > n / 2) delta -= n
@@ -131,7 +139,11 @@ fun HeroCarousel(
         scope.launch {
             // Normaliza antes de animar, para nunca "dar a volta" pelo lado comprido.
             position.snapTo(from + wrap(position.value, from))
-            position.animateTo(from + delta.toFloat(), tween(650, easing = SeriesEasing))
+            position.animateTo(
+                from + delta.toFloat(),
+                spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMediumLow),
+                initialVelocity = velocity,
+            )
             position.snapTo(index.toFloat())
         }
     }
@@ -170,26 +182,36 @@ fun HeroCarousel(
                         }
                     }
                 }
-                // Arraste: o dedo move o carrossel junto e, ao soltar, encaixa na série mais perto.
+                // Arraste: o dedo move o carrossel junto (1:1). Ao soltar, a velocidade do gesto
+                // decide quantas séries ele anda: um arraste lento encaixa na mais perto, um
+                // "fling" rápido pula várias, como numa lista de verdade.
                 .pointerInput(n) {
-                    var acc = 0f
                     val step = 150.dp.toPx()
+                    val tracker = VelocityTracker()
+                    var start = 0f
+                    var acc = 0f
                     detectHorizontalDragGestures(
-                        onDragStart = { acc = 0f; dragging = true },
+                        onDragStart = {
+                            tracker.resetTracking()
+                            start = position.value
+                            acc = 0f
+                            dragging = true
+                        },
                         onDragEnd = {
                             dragging = false
-                            val jump = when {
-                                acc < -step / 3 -> 1
-                                acc > step / 3 -> -1
-                                else -> 0
-                            }
-                            settle(index + jump)
+                            // px/s -> séries/s (arrastar para a esquerda avança, por isso o sinal).
+                            val v = -tracker.calculateVelocity().x / step
+                            // Projeção: onde o carrossel pararia se deslizasse sozinho (~0,3 s de inércia).
+                            val projected = position.value + v * 0.3f
+                            val jump = (projected - start).roundToInt().coerceIn(-(n / 2), n / 2)
+                            settle(Math.round(start) + jump, velocity = v)
                         },
                         onDragCancel = { dragging = false; settle(index) },
                     ) { change, amount ->
                         change.consume()
+                        tracker.addPosition(change.uptimeMillis, change.position)
                         acc += amount
-                        scope.launch { position.snapTo(index - acc / step) }
+                        scope.launch { position.snapTo(start - acc / step) }
                     }
                 }
                 .clearAndSetSemantics {
