@@ -14,7 +14,7 @@
     <string name="list_all_shows">Todas as séries</string>
     <string name="list_no_image">sem imagem</string>
     <string name="list_hero_favorites">Favoritas</string>
-    <string name="list_hero_featured">Destaques</string>
+    <string name="list_hero_featured">Destaques da busca</string>
     <string name="list_previous">Série anterior</string>
     <string name="list_next">Próxima série</string>
     <string name="list_open_show">Abrir %1$s</string>
