@@ -36,7 +36,7 @@ data class ShowDto(
 )
 
 /**
- * Um episódio da agenda do dia. Na agenda de TV a série vem em `show`;
+ * Um episódio da agenda de um dia. Na agenda de TV a série vem em `show`;
  * na de streaming vem em `_embedded.show`. Por isso os dois são opcionais.
  */
 @Serializable

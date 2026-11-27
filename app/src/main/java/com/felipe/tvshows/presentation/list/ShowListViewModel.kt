@@ -3,7 +3,7 @@ package com.felipe.tvshows.presentation.list
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.felipe.tvshows.domain.model.Show
-import com.felipe.tvshows.domain.usecase.GetAiringTodayUseCase
+import com.felipe.tvshows.domain.usecase.GetAiringThisWeekUseCase
 import com.felipe.tvshows.domain.usecase.GetFavoriteShowsUseCase
 import com.felipe.tvshows.domain.usecase.RecommendShowsUseCase
 import com.felipe.tvshows.domain.usecase.SearchShowsUseCase
@@ -33,7 +33,7 @@ import kotlinx.coroutines.launch
 class ShowListViewModel(
     private val searchShows: SearchShowsUseCase,
     private val getFavoriteShows: GetFavoriteShowsUseCase,
-    private val getAiringToday: GetAiringTodayUseCase,
+    private val getAiringThisWeek: GetAiringThisWeekUseCase,
     private val recommendShows: RecommendShowsUseCase,
 ) : ViewModel() {
 
@@ -60,13 +60,13 @@ class ShowListViewModel(
     val favorites: StateFlow<List<Show>> = _favorites.asStateFlow()
 
     /**
-     * Séries com episódio hoje, da mais popular para a menos. Se a agenda falhar, fica vazia:
+     * Séries com episódio nos últimos 7 dias, da mais popular para a menos. Se a agenda falhar, fica vazia:
      * a tela só esconde o Top 10 e os recomendados, a busca continua funcionando.
      */
-    private val airingToday = MutableStateFlow<List<Show>>(emptyList())
+    private val airingThisWeek = MutableStateFlow<List<Show>>(emptyList())
 
-    /** "Top 10 do momento": as 10 mais populares de hoje. */
-    val trending: StateFlow<List<Show>> = airingToday
+    /** "Top 10 da semana": as 10 mais populares da semana. */
+    val trending: StateFlow<List<Show>> = airingThisWeek
         .map { it.take(TRENDING_SIZE) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
@@ -75,7 +75,7 @@ class ShowListViewModel(
      * `combine` recalcula quando a busca OU a agenda muda (como um combineLatest do RxJS):
      * não importa qual das duas chamadas termina primeiro.
      */
-    val recommended: StateFlow<List<Show>> = combine(_uiState, airingToday, _favorites) { state, airing, favorites ->
+    val recommended: StateFlow<List<Show>> = combine(_uiState, airingThisWeek, _favorites) { state, airing, favorites ->
         val results = (state as? ShowListUiState.Success)?.shows ?: return@combine emptyList()
         recommendShows(results, candidates = airing + favorites)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -85,8 +85,8 @@ class ShowListViewModel(
     init {
         load()
         viewModelScope.launch {
-            airingToday.value = try {
-                getAiringToday()
+            airingThisWeek.value = try {
+                getAiringThisWeek()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

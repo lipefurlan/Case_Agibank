@@ -12,7 +12,7 @@
         <item quantity="other">%d results</item>
     </plurals>
     <string name="list_results_for">Results for “%1$s”</string>
-    <string name="list_trending">Top 10 right now</string>
+    <string name="list_trending">Top 10 this week</string>
     <string name="list_recommended">Recommended for your search</string>
     <string name="list_no_image">no image</string>
     <string name="list_hero_favorites">Favorites</string>

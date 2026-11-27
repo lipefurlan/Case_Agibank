@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
@@ -17,7 +18,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
@@ -34,9 +34,9 @@ import com.felipe.tvshows.presentation.theme.Bricolage
 import com.felipe.tvshows.presentation.theme.Series
 
 /**
- * "Top 10 do momento": as séries com episódio hoje, da mais popular para a menos.
- * Cada item é um número grande vazado (só o contorno) com o pôster por cima, deslocado
- * para a direita, como nas listas de "em alta" dos streamings.
+ * "Top 10 da semana": as séries com episódio nos últimos 7 dias, da mais popular
+ * para a menos. Cada item é um número grande em tom suave com o pôster ao lado, encostado
+ * à direita, como nas listas de "em alta" dos streamings.
  */
 @Composable
 internal fun TrendingRow(shows: List<Show>, onOpenShow: (Show, Rect?) -> Unit, modifier: Modifier = Modifier) {
@@ -63,7 +63,6 @@ private fun TrendingItem(rank: Int, show: Show, onOpen: (Show, Rect?) -> Unit) {
             .semantics(mergeDescendants = true) { },
     ) {
         Box {
-            // drawStyle = Stroke desenha só o contorno do número (fica leve, sem "pesar" a tela).
             Text(
                 rank.toString(),
                 style = Series.type.display.copy(
@@ -71,10 +70,10 @@ private fun TrendingItem(rank: Int, show: Show, onOpen: (Show, Rect?) -> Unit) {
                     fontWeight = FontWeight.Bold,
                     fontSize = 96.sp,
                     lineHeight = 96.sp,
-                    color = c.ink2,
-                    drawStyle = Stroke(width = 3f),
+                    letterSpacing = (-4).sp,
+                    color = c.line2,
                 ),
-                modifier = Modifier.align(Alignment.BottomStart).padding(bottom = 0.dp),
+                modifier = Modifier.align(Alignment.BottomStart).offset(x = (-4).dp, y = 14.dp),
             )
             ShowPoster(
                 imageUrl = show.imageUrl,

@@ -44,11 +44,11 @@ class GetSimilarShowsUseCase(private val repository: ShowRepository) {
 }
 
 /**
- * Séries com episódio hoje, da mais popular para a menos. A tela usa as 10 primeiras no
- * "Top 10 do momento" e a lista inteira como base para os recomendados.
+ * Séries com episódio nos últimos 7 dias, da mais popular para a menos. A tela usa as 10 primeiras no
+ * "Top 10 da semana" e a lista inteira como base para os recomendados.
  */
-class GetAiringTodayUseCase(private val repository: ShowRepository) {
-    suspend operator fun invoke(): List<Show> = repository.getAiringToday()
+class GetAiringThisWeekUseCase(private val repository: ShowRepository) {
+    suspend operator fun invoke(): List<Show> = repository.getAiringThisWeek()
 }
 
 /**

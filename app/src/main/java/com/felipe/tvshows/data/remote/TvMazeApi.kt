@@ -18,15 +18,15 @@ interface TvMazeApi {
     suspend fun searchShows(@Query("q") query: String): List<SearchResultDto>
 
     /**
-     * Episódios que vão ao ar hoje na TV de um país (cada item traz a série em `show`).
-     * O TVmaze não tem um endpoint de "em alta"; a agenda do dia + o `weight` fazem esse papel.
+     * Episódios de um dia (formato 2026-11-27) na TV de um país; cada item traz a série em `show`.
+     * O TVmaze não tem um endpoint de "em alta"; a agenda da semana + o `weight` fazem esse papel.
      */
     @GET("schedule")
-    suspend fun getSchedule(@Query("country") country: String): List<ScheduleItemDto>
+    suspend fun getSchedule(@Query("country") country: String, @Query("date") date: String): List<ScheduleItemDto>
 
-    /** Episódios de hoje nos streamings (Netflix, Apple TV+...). Aqui a série vem em `_embedded.show`. */
+    /** Episódios de um dia nos streamings (Netflix, Apple TV+...). Aqui a série vem em `_embedded.show`. */
     @GET("schedule/web")
-    suspend fun getWebSchedule(): List<ScheduleItemDto>
+    suspend fun getWebSchedule(@Query("date") date: String): List<ScheduleItemDto>
 
     /** Melhor resultado para um nome (usado no carrossel de favoritas do topo). */
     @GET("singlesearch/shows")

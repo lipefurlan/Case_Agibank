@@ -228,7 +228,7 @@ private fun AppBar(
 
 /**
  * Grade de 2 colunas, de cima para baixo:
- *   carrossel de favoritas -> "Top 10 do momento" (linha horizontal)
+ *   carrossel de favoritas -> "Top 10 da semana" (linha horizontal)
  *   -> "Resultados para “postman”" (a busca, até 10) -> "Recomendados" (completa até 20).
  * Rótulos, carrossel e rodapé entram como itens de largura total.
  */

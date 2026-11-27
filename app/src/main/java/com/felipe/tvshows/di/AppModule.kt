@@ -10,7 +10,7 @@ import com.felipe.tvshows.data.repository.ShowRepositoryImpl
 import com.felipe.tvshows.domain.repository.InsightRepository
 import com.felipe.tvshows.domain.repository.ReviewRepository
 import com.felipe.tvshows.domain.repository.ShowRepository
-import com.felipe.tvshows.domain.usecase.GetAiringTodayUseCase
+import com.felipe.tvshows.domain.usecase.GetAiringThisWeekUseCase
 import com.felipe.tvshows.domain.usecase.GetFavoriteShowsUseCase
 import com.felipe.tvshows.domain.usecase.GetShowExtrasUseCase
 import com.felipe.tvshows.domain.usecase.GetShowUseCase
@@ -100,7 +100,7 @@ val repositoryModule = module {
     factory { SearchShowsUseCase(get()) }
     factory { GetShowUseCase(get()) }
     factory { GetFavoriteShowsUseCase(get()) }
-    factory { GetAiringTodayUseCase(get()) }
+    factory { GetAiringThisWeekUseCase(get()) }
     factory { RecommendShowsUseCase() }
     factory { GetShowExtrasUseCase(get()) }
     factory { GetSimilarShowsUseCase(get()) }
