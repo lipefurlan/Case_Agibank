@@ -169,10 +169,12 @@ fun ShowListScreen(
                 isError = false,
             )
             is ShowListUiState.Success -> {
+                // O carrossel acompanha a busca; as favoritas só entram se a busca render pouco.
+                val hero = remember(state.shows, favorites) { selectHeroShows(state.shows, favorites) }
                 ShowGrid(
                     shows = state.shows,
-                    fanShows = favorites.ifEmpty { state.shows },
-                    fanLabel = stringResource(if (favorites.isEmpty()) R.string.list_hero_featured else R.string.list_hero_favorites),
+                    fanShows = hero.shows,
+                    fanLabel = stringResource(if (hero.fromSearch) R.string.list_hero_featured else R.string.list_hero_favorites),
                     animate = !introPlayed,
                     onOpenShow = onOpenShow,
                 )
