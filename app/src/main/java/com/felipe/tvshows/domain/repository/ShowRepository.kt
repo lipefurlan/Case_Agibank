@@ -15,10 +15,11 @@ interface ShowRepository {
     suspend fun searchShows(query: String): List<Show>
 
     /**
-     * Uma página do catálogo do TVmaze (só as séries com pôster).
-     * Devolve `null` quando a página não existe mais: chegou ao fim do catálogo.
+     * Séries com episódio hoje (TV dos EUA + streamings), sem repetidas, só com pôster,
+     * da mais popular para a menos. Guardada em memória depois da primeira chamada.
+     * Lança exceção só se as duas agendas falharem.
      */
-    suspend fun getCatalogPage(page: Int): List<Show>?
+    suspend fun getAiringToday(): List<Show>
 
     /**
      * Séries favoritas do autor, buscadas pelo nome (easter egg do carrossel do topo).

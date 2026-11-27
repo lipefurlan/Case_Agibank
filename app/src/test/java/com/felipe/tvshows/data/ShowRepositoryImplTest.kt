@@ -89,6 +89,37 @@ class ShowRepositoryImplTest {
         assertEquals(2, extras.seasonCount)
     }
 
+    @Test
+    fun `agenda do dia junta TV e streaming, tira repetidas e ordena por popularidade`() = runTest {
+        // O MockWebServer responde na ordem dos pedidos, mas os dois vão em paralelo:
+        // o dispatcher escolhe a resposta pela URL.
+        server.dispatcher = object : okhttp3.mockwebserver.Dispatcher() {
+            override fun dispatch(request: okhttp3.mockwebserver.RecordedRequest) = when {
+                request.path!!.startsWith("/schedule/web") -> MockResponse().setBody(WEB_SCHEDULE_JSON)
+                request.path!!.startsWith("/schedule?country=US") -> MockResponse().setBody(TV_SCHEDULE_JSON)
+                else -> MockResponse().setResponseCode(404)
+            }
+        }
+
+        val shows = repository.getAiringToday()
+        repository.getAiringToday() // segunda vez: vem da memória
+
+        assertEquals(listOf("Severance", "Ted Lasso", "Jornal"), shows.map { it.name })
+        assertEquals(98, shows.first().popularity)
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test
+    fun `agenda com uma das chamadas falhando usa a outra`() = runTest {
+        server.dispatcher = object : okhttp3.mockwebserver.Dispatcher() {
+            override fun dispatch(request: okhttp3.mockwebserver.RecordedRequest) =
+                if (request.path!!.startsWith("/schedule/web")) MockResponse().setBody(WEB_SCHEDULE_JSON)
+                else MockResponse().setResponseCode(500)
+        }
+
+        assertEquals(listOf("Severance", "Ted Lasso"), repository.getAiringToday().map { it.name })
+    }
+
     @Test(expected = HttpException::class)
     fun `erro 500 sobe como HttpException`() = runTest {
         server.enqueue(MockResponse().setResponseCode(500))
@@ -103,6 +134,23 @@ class ShowRepositoryImplTest {
                 "genres":["Children"],"premiered":"1981-09-16","language":"English","rating":{"average":null},
                 "network":{"id":1,"name":"CBeebies","country":{"name":"UK"}},"webChannel":null,"extraField":"ignorado"}},
               {"score":0.5,"show":{"id":2,"name":"Sem Imagem","image":null,"summary":null,"genres":[]}}
+            ]
+        """.trimIndent()
+
+        // Agenda de TV: a série vem em "show". "Sem Pôster" fica de fora; "Jornal" aparece 2x.
+        val TV_SCHEDULE_JSON = """
+            [
+              {"id":1,"name":"Ep 1","show":{"id":10,"name":"Jornal","weight":40,"image":{"medium":"https://img/j.jpg"}}},
+              {"id":2,"name":"Ep 2","show":{"id":10,"name":"Jornal","weight":40,"image":{"medium":"https://img/j.jpg"}}},
+              {"id":3,"name":"Ep 1","show":{"id":11,"name":"Sem Pôster","weight":99,"image":null}}
+            ]
+        """.trimIndent()
+
+        // Agenda de streaming: a série vem em "_embedded.show".
+        val WEB_SCHEDULE_JSON = """
+            [
+              {"id":4,"name":"Ep 1","_embedded":{"show":{"id":20,"name":"Ted Lasso","weight":90,"image":{"medium":"https://img/t.jpg"}}}},
+              {"id":5,"name":"Ep 1","_embedded":{"show":{"id":21,"name":"Severance","weight":98,"image":{"medium":"https://img/s.jpg"}}}}
             ]
         """.trimIndent()
 

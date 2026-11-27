@@ -3,8 +3,9 @@ package com.felipe.tvshows.presentation.list
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.felipe.tvshows.domain.model.Show
-import com.felipe.tvshows.domain.usecase.GetCatalogPageUseCase
+import com.felipe.tvshows.domain.usecase.GetAiringTodayUseCase
 import com.felipe.tvshows.domain.usecase.GetFavoriteShowsUseCase
+import com.felipe.tvshows.domain.usecase.RecommendShowsUseCase
 import com.felipe.tvshows.domain.usecase.SearchShowsUseCase
 import com.felipe.tvshows.util.toErrorKind
 import kotlinx.coroutines.CancellationException
@@ -12,7 +13,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
@@ -28,7 +33,8 @@ import kotlinx.coroutines.launch
 class ShowListViewModel(
     private val searchShows: SearchShowsUseCase,
     private val getFavoriteShows: GetFavoriteShowsUseCase,
-    private val getCatalogPage: GetCatalogPageUseCase,
+    private val getAiringToday: GetAiringTodayUseCase,
+    private val recommendShows: RecommendShowsUseCase,
 ) : ViewModel() {
 
     /**
@@ -53,16 +59,40 @@ class ShowListViewModel(
     private val _favorites = MutableStateFlow<List<Show>>(emptyList())
     val favorites: StateFlow<List<Show>> = _favorites.asStateFlow()
 
-    /** Catálogo da seção "Explorar", página a página (veja [loadMoreCatalog]). */
-    private val _catalog = MutableStateFlow(CatalogState())
-    val catalog: StateFlow<CatalogState> = _catalog.asStateFlow()
-    private var nextCatalogPage = 0
+    /**
+     * Séries com episódio hoje, da mais popular para a menos. Se a agenda falhar, fica vazia:
+     * a tela só esconde o Top 10 e os recomendados, a busca continua funcionando.
+     */
+    private val airingToday = MutableStateFlow<List<Show>>(emptyList())
+
+    /** "Top 10 do momento": as 10 mais populares de hoje. */
+    val trending: StateFlow<List<Show>> = airingToday
+        .map { it.take(TRENDING_SIZE) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /**
+     * "Recomendados": completa os resultados da busca até 20, com séries dos mesmos gêneros.
+     * `combine` recalcula quando a busca OU a agenda muda (como um combineLatest do RxJS):
+     * não importa qual das duas chamadas termina primeiro.
+     */
+    val recommended: StateFlow<List<Show>> = combine(_uiState, airingToday, _favorites) { state, airing, favorites ->
+        val results = (state as? ShowListUiState.Success)?.shows ?: return@combine emptyList()
+        recommendShows(results, candidates = airing + favorites)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     private var loadJob: Job? = null
 
     init {
         load()
-        loadMoreCatalog()
+        viewModelScope.launch {
+            airingToday.value = try {
+                getAiringToday()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                emptyList()
+            }
+        }
         viewModelScope.launch {
             _favorites.value = try {
                 getFavoriteShows()
@@ -103,33 +133,6 @@ class ShowListViewModel(
         load()
     }
 
-    /**
-     * Rolagem infinita: a tela chama quando o usuário chega perto do fim da lista.
-     * Ignora chamadas repetidas enquanto uma página carrega ou depois do fim do catálogo.
-     * Depois de uma falha, a próxima chamada (botão "Tentar de novo") tenta a mesma página.
-     */
-    fun loadMoreCatalog() {
-        val current = _catalog.value
-        if (current.loading || current.endReached) return
-        _catalog.value = current.copy(loading = true, failed = false)
-        viewModelScope.launch {
-            _catalog.value = try {
-                val page = getCatalogPage(nextCatalogPage)
-                if (page == null) {
-                    _catalog.value.copy(loading = false, endReached = true)
-                } else {
-                    nextCatalogPage++
-                    val known = _catalog.value.shows.mapTo(HashSet()) { it.id }
-                    _catalog.value.copy(loading = false, shows = _catalog.value.shows + page.filter { it.id !in known })
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _catalog.value.copy(loading = false, failed = true)
-            }
-        }
-    }
-
     private fun load() {
         if (loadJob?.isActive == true) return // evita duas chamadas com toques repetidos
         // viewModelScope: coroutines que morrem junto com o ViewModel (sem vazamento).
@@ -151,5 +154,6 @@ class ShowListViewModel(
     companion object {
         const val DEFAULT_QUERY = "postman"
         const val SEARCH_DEBOUNCE_MS = 400L
+        const val TRENDING_SIZE = 10
     }
 }

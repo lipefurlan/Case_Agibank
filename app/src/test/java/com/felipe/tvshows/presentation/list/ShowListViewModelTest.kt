@@ -2,8 +2,9 @@ package com.felipe.tvshows.presentation.list
 
 import com.felipe.tvshows.domain.model.ErrorKind
 import com.felipe.tvshows.domain.repository.ShowRepository
-import com.felipe.tvshows.domain.usecase.GetCatalogPageUseCase
+import com.felipe.tvshows.domain.usecase.GetAiringTodayUseCase
 import com.felipe.tvshows.domain.usecase.GetFavoriteShowsUseCase
+import com.felipe.tvshows.domain.usecase.RecommendShowsUseCase
 import com.felipe.tvshows.domain.usecase.SearchShowsUseCase
 import com.felipe.tvshows.testutil.MainDispatcherRule
 import com.felipe.tvshows.testutil.show
@@ -33,14 +34,19 @@ class ShowListViewModelTest {
 
     private val repository: ShowRepository = mockk()
 
-    private fun viewModel() = ShowListViewModel(SearchShowsUseCase(repository), GetFavoriteShowsUseCase(repository), GetCatalogPageUseCase(repository))
+    private fun viewModel() = ShowListViewModel(
+        SearchShowsUseCase(repository),
+        GetFavoriteShowsUseCase(repository),
+        GetAiringTodayUseCase(repository),
+        RecommendShowsUseCase(),
+    )
 
     @Before
     fun setUp() {
         // O leque de favoritas (easter egg) é um fluxo à parte; por padrão volta vazio.
         coEvery { repository.getFavorites(any()) } returns emptyList()
-        // O catálogo ("Explorar") também é à parte; por padrão já está no fim.
-        coEvery { repository.getCatalogPage(any()) } returns null
+        // A agenda do dia (Top 10 e recomendados) também é à parte; por padrão vazia.
+        coEvery { repository.getAiringToday() } returns emptyList()
     }
 
     @Test
@@ -160,36 +166,35 @@ class ShowListViewModelTest {
     }
 
     @Test
-    fun `explorar carrega a primeira pagina e a seguinte sob demanda`() = runTest {
+    fun `top 10 mostra as 10 primeiras da agenda do dia`() = runTest {
         coEvery { repository.searchShows(any()) } returns listOf(show())
-        coEvery { repository.getCatalogPage(0) } returns listOf(show(10, "A"), show(11, "B"))
-        coEvery { repository.getCatalogPage(1) } returns listOf(show(11, "B"), show(12, "C"))
-        coEvery { repository.getCatalogPage(2) } returns null
+        coEvery { repository.getAiringToday() } returns (100..114).map { show(it, "S$it") }
 
-        val viewModel = viewModel()
-        assertEquals(listOf(10, 11), viewModel.catalog.value.shows.map { it.id })
-
-        viewModel.loadMoreCatalog()
-        // A série repetida entre páginas não aparece duas vezes.
-        assertEquals(listOf(10, 11, 12), viewModel.catalog.value.shows.map { it.id })
-
-        viewModel.loadMoreCatalog()
-        assertEquals(true, viewModel.catalog.value.endReached)
-
-        viewModel.loadMoreCatalog() // depois do fim, não chama de novo
-        coVerify(exactly = 1) { repository.getCatalogPage(2) }
+        assertEquals((100..109).toList(), viewModel().trending.value.map { it.id })
     }
 
     @Test
-    fun `explorar com falha marca erro e tenta a mesma pagina de novo`() = runTest {
+    fun `recomendados completam a busca ate 20 com generos parecidos`() = runTest {
+        val results = (1..8).map { show(it, "R$it", genres = listOf("Children")) }
+        val pool = (100..130).map { show(it, "P$it", genres = listOf(if (it % 2 == 0) "Children" else "Horror")) }
+        coEvery { repository.searchShows(any()) } returns results
+        coEvery { repository.getAiringToday() } returns pool
+
+        val recommended = viewModel().recommended.value
+
+        assertEquals(12, recommended.size) // 8 resultados + 12 recomendados = 20
+        assertEquals(true, recommended.all { "Children" in it.genres })
+    }
+
+    @Test
+    fun `agenda falhando so esconde top 10 e recomendados`() = runTest {
         coEvery { repository.searchShows(any()) } returns listOf(show())
-        coEvery { repository.getCatalogPage(0) } throws IOException() andThen listOf(show(10, "A"))
+        coEvery { repository.getAiringToday() } throws IOException()
 
         val viewModel = viewModel()
-        assertEquals(true, viewModel.catalog.value.failed)
 
-        viewModel.loadMoreCatalog()
-        assertEquals(false, viewModel.catalog.value.failed)
-        assertEquals(listOf(10), viewModel.catalog.value.shows.map { it.id })
+        assertEquals(emptyList<Any>(), viewModel.trending.value)
+        assertEquals(emptyList<Any>(), viewModel.recommended.value)
+        assertEquals(ShowListUiState.Success(listOf(show())), viewModel.uiState.value)
     }
 }

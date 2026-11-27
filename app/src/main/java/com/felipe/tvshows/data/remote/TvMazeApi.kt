@@ -1,5 +1,6 @@
 package com.felipe.tvshows.data.remote
 
+import com.felipe.tvshows.data.remote.dto.ScheduleItemDto
 import com.felipe.tvshows.data.remote.dto.SearchResultDto
 import com.felipe.tvshows.data.remote.dto.ShowDto
 import com.felipe.tvshows.data.remote.dto.ShowWithEmbedsDto
@@ -17,11 +18,15 @@ interface TvMazeApi {
     suspend fun searchShows(@Query("q") query: String): List<SearchResultDto>
 
     /**
-     * Catálogo inteiro do TVmaze, 250 séries por página, na ordem de cadastro (sem filtro).
-     * Depois da última página a API responde 404. Usado na seção "Explorar" (rolagem infinita).
+     * Episódios que vão ao ar hoje na TV de um país (cada item traz a série em `show`).
+     * O TVmaze não tem um endpoint de "em alta"; a agenda do dia + o `weight` fazem esse papel.
      */
-    @GET("shows")
-    suspend fun getShowsPage(@Query("page") page: Int): List<ShowDto>
+    @GET("schedule")
+    suspend fun getSchedule(@Query("country") country: String): List<ScheduleItemDto>
+
+    /** Episódios de hoje nos streamings (Netflix, Apple TV+...). Aqui a série vem em `_embedded.show`. */
+    @GET("schedule/web")
+    suspend fun getWebSchedule(): List<ScheduleItemDto>
 
     /** Melhor resultado para um nome (usado no carrossel de favoritas do topo). */
     @GET("singlesearch/shows")

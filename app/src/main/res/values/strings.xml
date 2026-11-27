@@ -12,9 +12,8 @@
         <item quantity="other">%d resultados</item>
     </plurals>
     <string name="list_results_for">Resultados para “%1$s”</string>
-    <string name="list_explore">Explorar</string>
-    <string name="list_explore_error">Não deu para carregar mais · tentar de novo</string>
-    <string name="list_explore_end">fim do catálogo</string>
+    <string name="list_trending">Top 10 do momento</string>
+    <string name="list_recommended">Recomendados para a sua busca</string>
     <string name="list_no_image">sem imagem</string>
     <string name="list_hero_favorites">Favoritas</string>
     <string name="list_hero_featured">Destaques da busca</string>

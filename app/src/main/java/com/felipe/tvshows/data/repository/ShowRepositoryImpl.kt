@@ -14,7 +14,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import retrofit2.HttpException
 
 /**
  * Implementação que fala com o TVmaze e guarda a última busca em memória.
@@ -33,6 +32,7 @@ class ShowRepositoryImpl(
     private val mutex = Mutex()
     private val cache = LinkedHashMap<Int, Show>()
     private val extrasCache = HashMap<Int, ShowExtras>()
+    private var airingToday: List<Show>? = null
 
     override suspend fun searchShows(query: String): List<Show> = withContext(ioDispatcher) {
         val shows = api.searchShows(query).map { it.show.toDomain() }
@@ -40,16 +40,27 @@ class ShowRepositoryImpl(
         shows
     }
 
-    override suspend fun getCatalogPage(page: Int): List<Show>? = withContext(ioDispatcher) {
-        val dtos = try {
-            api.getShowsPage(page)
-        } catch (e: HttpException) {
-            // 404 = não há mais páginas. Qualquer outro código é erro de verdade.
-            if (e.code() == 404) return@withContext null else throw e
+    override suspend fun getAiringToday(): List<Show> {
+        mutex.withLock { airingToday }?.let { return it }
+        return withContext(ioDispatcher) {
+            // As duas agendas em paralelo. Se uma falhar, seguimos com a outra.
+            val (tv, web) = coroutineScope {
+                val tv = async { runCatching { api.getSchedule(country = "US") } }
+                val web = async { runCatching { api.getWebSchedule() } }
+                tv.await() to web.await()
+            }
+            if (tv.isFailure && web.isFailure) throw tv.exceptionOrNull()!!
+            val shows = (tv.getOrDefault(emptyList()) + web.getOrDefault(emptyList()))
+                .mapNotNull { it.anyShow?.toDomain() }
+                .filter { it.imageUrl != null }
+                .distinctBy { it.id } // uma série com 3 episódios hoje aparece 3 vezes na agenda
+                .sortedByDescending { it.popularity ?: 0 }
+            mutex.withLock {
+                airingToday = shows
+                shows.forEach { cache.putIfAbsent(it.id, it) }
+            }
+            shows
         }
-        val shows = dtos.map { it.toDomain() }.filter { it.imageUrl != null }
-        mutex.withLock { shows.forEach { cache[it.id] = it } }
-        shows
     }
 
     override suspend fun getFavorites(names: List<String>): List<Show> = withContext(ioDispatcher) {

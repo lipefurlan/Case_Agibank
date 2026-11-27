@@ -13,14 +13,3 @@ sealed interface ShowListUiState {
     data object Empty : ShowListUiState
     data class Error(val kind: ErrorKind) : ShowListUiState
 }
-
-/**
- * Seção "Explorar": o catálogo do TVmaze carregado aos poucos (rolagem infinita).
- * É independente da busca: a busca continua no topo, com no máximo 10 resultados.
- */
-data class CatalogState(
-    val shows: List<Show> = emptyList(),
-    val loading: Boolean = false,
-    val endReached: Boolean = false,
-    val failed: Boolean = false,
-)

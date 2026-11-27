@@ -43,9 +43,45 @@ class GetSimilarShowsUseCase(private val repository: ShowRepository) {
     }
 }
 
-/** Uma página do catálogo para a seção "Explorar". `null` = acabou o catálogo. */
-class GetCatalogPageUseCase(private val repository: ShowRepository) {
-    suspend operator fun invoke(page: Int): List<Show>? = repository.getCatalogPage(page)
+/**
+ * Séries com episódio hoje, da mais popular para a menos. A tela usa as 10 primeiras no
+ * "Top 10 do momento" e a lista inteira como base para os recomendados.
+ */
+class GetAiringTodayUseCase(private val repository: ShowRepository) {
+    suspend operator fun invoke(): List<Show> = repository.getAiringToday()
+}
+
+/**
+ * "Recomendados para a sua busca": completa a lista até [total] séries.
+ *
+ * Conta quantas vezes cada gênero aparece nos resultados (busca por "postman" = muito
+ * Children e Comedy). Cada candidata ganha a soma dos pesos dos seus gêneros; empate se
+ * resolve pela popularidade. Fica de fora quem já está nos resultados ou não divide gênero.
+ * É uma função pura (sem rede), então o teste é direto.
+ */
+class RecommendShowsUseCase {
+    operator fun invoke(results: List<Show>, candidates: List<Show>, total: Int = MAX_LIST): List<Show> {
+        val slots = total - results.size
+        if (slots <= 0) return emptyList()
+        val genreWeight = results.flatMap { it.genres }.groupingBy { it }.eachCount()
+        if (genreWeight.isEmpty()) return emptyList()
+        val taken = results.mapTo(HashSet()) { it.id }
+        return candidates
+            .asSequence()
+            .filter { it.id !in taken }
+            .map { it to it.genres.sumOf { genre -> genreWeight[genre] ?: 0 } }
+            .filter { (_, score) -> score > 0 }
+            .sortedWith(compareByDescending<Pair<Show, Int>> { it.second }.thenByDescending { it.first.popularity ?: 0 })
+            .map { it.first }
+            .distinctBy { it.id }
+            .take(slots)
+            .toList()
+    }
+
+    companion object {
+        /** Resultados + recomendados nunca passam disso. */
+        const val MAX_LIST = 20
+    }
 }
 
 /** Easter egg: as séries favoritas do autor no carrossel do topo. */

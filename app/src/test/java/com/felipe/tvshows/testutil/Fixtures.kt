@@ -8,6 +8,7 @@ fun show(
     summary: String? = "<p><b>Postman Pat</b> delivers.</p>",
     genres: List<String> = emptyList(),
     rating: Double? = null,
+    popularity: Int? = null,
 ) = Show(
     id = id,
     name = name,
@@ -16,4 +17,5 @@ fun show(
     url = "https://www.tvmaze.com/shows/$id/postman-pat",
     genres = genres,
     rating = rating,
+    popularity = popularity,
 )
