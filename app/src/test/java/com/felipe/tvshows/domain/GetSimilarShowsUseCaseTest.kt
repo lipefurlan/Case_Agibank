@@ -17,14 +17,34 @@ class GetSimilarShowsUseCaseTest {
     private val useCase = GetSimilarShowsUseCase(repository)
 
     @Test
-    fun `ordena por generos em comum e depois pela nota`() = runTest {
-        val current = show(1, genres = listOf("Drama", "Mystery"))
-        val twoGenres = show(2, "Dark", genres = listOf("Drama", "Mystery"))
-        val oneGenreHigh = show(3, "Silo", genres = listOf("Drama"), rating = 8.5)
-        val oneGenreLow = show(4, "Outra", genres = listOf("Mystery"), rating = 6.0)
-        coEvery { repository.cachedShows() } returns listOf(oneGenreLow, current, oneGenreHigh, twoGenres)
+    fun `ordena por generos em comum, mesmo canal e depois popularidade`() = runTest {
+        val current = show(1, genres = listOf("Drama", "Mystery"), channel = "Apple TV+")
+        val sameChannel = show(2, "Silo", genres = listOf("Drama", "Mystery"), channel = "Apple TV+")
+        val popular = show(3, "Outra", genres = listOf("Drama", "Mystery"), popularity = 99)
+        val lessPopular = show(4, "Mais uma", genres = listOf("Mystery", "Drama"), popularity = 10)
+        coEvery { repository.cachedShows() } returns listOf(lessPopular, current, popular, sameChannel)
 
-        assertEquals(listOf(twoGenres, oneGenreHigh, oneGenreLow), useCase(current))
+        assertEquals(listOf(sameChannel, popular, lessPopular), useCase(current))
+    }
+
+    @Test
+    fun `serie com 2 generos exige 2 em comum`() = runTest {
+        val current = show(1, genres = listOf("Action", "Horror"))
+        val onlyAction = show(2, "Ms. Marvel", genres = listOf("Action", "Comedy"))
+        val both = show(3, "The Walking Dead", genres = listOf("Action", "Horror", "Drama"))
+        coEvery { repository.cachedShows() } returns listOf(onlyAction, both)
+
+        assertEquals(listOf(both), useCase(current))
+    }
+
+    @Test
+    fun `nao mistura idiomas`() = runTest {
+        val current = show(1, genres = listOf("Science-Fiction"), language = "English")
+        val dark = show(2, "Dark", genres = listOf("Science-Fiction"), language = "German")
+        val english = show(3, "Silo", genres = listOf("Science-Fiction"), language = "English")
+        coEvery { repository.cachedShows() } returns listOf(dark, english)
+
+        assertEquals(listOf(english), useCase(current))
     }
 
     @Test

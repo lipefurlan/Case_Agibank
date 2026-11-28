@@ -45,7 +45,6 @@
     <string name="detail_summary">Summary</string>
     <string name="detail_no_summary">No description available.</string>
     <string name="detail_page">TVmaze page</string>
-    <string name="detail_more_info">More information</string>
     <string name="detail_no_browser">No app can open this link.</string>
     <string name="detail_poster">Poster of %1$s</string>
     <string name="detail_error_title">Could not open this show</string>

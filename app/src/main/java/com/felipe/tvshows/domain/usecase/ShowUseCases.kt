@@ -25,18 +25,34 @@ class GetShowExtrasUseCase(private val repository: ShowRepository) {
 
 /**
  * "Parecidas com esta": regra de negócio de verdade, por isso mora no caso de uso.
- * Pega as séries já carregadas, fica com as que dividem pelo menos um gênero e ordena por
- * quantos gêneros em comum (depois pela nota). Não faz chamada de rede.
+ * Não faz chamada de rede: escolhe entre as séries já carregadas (busca, favoritas, agenda).
+ *
+ * Regras, nesta ordem:
+ *  1. Mesmo idioma (Marvel Zombies, em inglês, não sugere Dark, em alemão).
+ *  2. Pelo menos 1 gênero em comum; se a série tem 2 ou mais gêneros, exige 2 em comum
+ *     (dividir só "Drama" é fraco demais: quase tudo é drama).
+ *  3. Pontos: 2 por gênero em comum + 3 se passa no mesmo canal (Disney+ com Disney+).
+ *  4. Empate: a mais popular (`weight`) e depois a nota.
  */
 class GetSimilarShowsUseCase(private val repository: ShowRepository) {
     suspend operator fun invoke(show: Show, limit: Int = 6): List<Show> {
         if (show.genres.isEmpty()) return emptyList()
+        val minShared = if (show.genres.size >= 2) 2 else 1
         return repository.cachedShows()
             .asSequence()
             .filter { it.id != show.id }
+            .filter { show.language == null || it.language == show.language }
             .map { it to it.genres.count { genre -> genre in show.genres } }
-            .filter { (_, shared) -> shared > 0 }
-            .sortedWith(compareByDescending<Pair<Show, Int>> { it.second }.thenByDescending { it.first.rating ?: 0.0 })
+            .filter { (_, shared) -> shared >= minShared }
+            .map { (other, shared) ->
+                val sameChannel = show.channel != null && other.channel == show.channel
+                other to shared * 2 + (if (sameChannel) 3 else 0)
+            }
+            .sortedWith(
+                compareByDescending<Pair<Show, Int>> { it.second }
+                    .thenByDescending { it.first.popularity ?: 0 }
+                    .thenByDescending { it.first.rating ?: 0.0 },
+            )
             .map { it.first }
             .take(limit)
             .toList()

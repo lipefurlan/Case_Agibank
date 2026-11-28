@@ -10,6 +10,7 @@ fun show(
     rating: Double? = null,
     popularity: Int? = null,
     language: String? = null,
+    channel: String? = null,
 ) = Show(
     id = id,
     name = name,
@@ -20,4 +21,5 @@ fun show(
     rating = rating,
     popularity = popularity,
     language = language,
+    channel = channel,
 )

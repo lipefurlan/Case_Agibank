@@ -45,7 +45,8 @@
     <string name="detail_summary">Sinopse</string>
     <string name="detail_no_summary">Sem descrição disponível.</string>
     <string name="detail_page">Página no TVmaze</string>
-    <string name="detail_more_info">Mais informações</string>
+    <!-- O case pede um botão com este nome exato: fica igual em todos os idiomas. -->
+    <string name="detail_more_info" translatable="false">Mais informações</string>
     <string name="detail_no_browser">Nenhum app consegue abrir este link.</string>
     <string name="detail_poster">Pôster de %1$s</string>
     <string name="detail_error_title">Não foi possível abrir esta série</string>
