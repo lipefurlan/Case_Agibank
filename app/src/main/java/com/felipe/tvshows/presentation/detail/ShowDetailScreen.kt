@@ -50,7 +50,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -108,7 +107,8 @@ fun ShowDetailRoute(
     val insight by viewModel.insight.collectAsStateWithLifecycle()
     val reviews by viewModel.reviews.collectAsStateWithLifecycle()
     // Idioma atual do app para a IA responder igual: "pt" ou "en".
-    val language = LocalConfiguration.current.locales[0].language.let { if (it == "pt") "pt" else "en" }
+    // O app é todo em português (vaga da Agibank), então a IA também responde em português.
+    val language = "pt"
 
     when (val s = state) {
         ShowDetailUiState.Loading -> Column(Modifier.fillMaxSize().background(Series.colors.sheet).statusBarsPadding()) {
