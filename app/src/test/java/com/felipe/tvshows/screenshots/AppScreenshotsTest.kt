@@ -132,6 +132,18 @@ class AppScreenshotsTest {
         }
     }
 
+    @Test fun lista_carregando() = shoot("07-carregando") {
+        SeriesTheme(darkTheme = false) {
+            ShowListScreen(ShowListUiState.Loading, emptyList(), "postman", {}, { _, _ -> })
+        }
+    }
+
+    @Test fun lista_vazia() = shoot("08-vazio") {
+        SeriesTheme(darkTheme = false) {
+            ShowListScreen(ShowListUiState.Empty, emptyList(), "xyzabc", {}, { _, _ -> })
+        }
+    }
+
     @Test fun lista_erro() = shoot("05-erro-sem-internet") {
         SeriesTheme(darkTheme = false) {
             ShowListScreen(ShowListUiState.Error(com.felipe.tvshows.domain.model.ErrorKind.NETWORK), emptyList(), "postman", {}, { _, _ -> })
