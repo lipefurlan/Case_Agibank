@@ -18,6 +18,10 @@ data class Show(
     val language: String? = null,
     val rating: Double? = null,
     val streamingOptions: List<StreamingOption> = emptyList(),
+    /** O `weight` do TVmaze (0 a 100). Ordena o "Top 10" e os recomendados. */
+    val popularity: Int? = null,
+    /** Onde passa: o streaming (`webChannel`, ex.: "Disney+") ou, sem ele, a emissora (`network`). */
+    val channel: String? = null,
 )
 
 /** Um lugar onde a série pode ser assistida (canal web ou emissora) e o link para abrir. */

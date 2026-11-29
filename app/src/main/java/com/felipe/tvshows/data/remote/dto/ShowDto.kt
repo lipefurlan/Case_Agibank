@@ -31,6 +31,25 @@ data class ShowDto(
     val officialSite: String? = null,
     val network: ChannelDto? = null,
     @SerialName("webChannel") val webChannel: ChannelDto? = null,
+    /** Popularidade calculada pelo TVmaze (0 a 100): quanto maior, mais gente acompanha. */
+    val weight: Int? = null,
+)
+
+/**
+ * Um episódio da agenda de um dia. Na agenda de TV a série vem em `show`;
+ * na de streaming vem em `_embedded.show`. Por isso os dois são opcionais.
+ */
+@Serializable
+data class ScheduleItemDto(
+    val show: ShowDto? = null,
+    @SerialName("_embedded") val embedded: ScheduleEmbedDto? = null,
+) {
+    val anyShow: ShowDto? get() = show ?: embedded?.show
+}
+
+@Serializable
+data class ScheduleEmbedDto(
+    val show: ShowDto? = null,
 )
 
 @Serializable

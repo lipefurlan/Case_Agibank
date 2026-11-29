@@ -3,7 +3,9 @@ package com.felipe.tvshows.presentation.list
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.felipe.tvshows.domain.model.Show
+import com.felipe.tvshows.domain.usecase.GetAiringThisWeekUseCase
 import com.felipe.tvshows.domain.usecase.GetFavoriteShowsUseCase
+import com.felipe.tvshows.domain.usecase.RecommendShowsUseCase
 import com.felipe.tvshows.domain.usecase.SearchShowsUseCase
 import com.felipe.tvshows.util.toErrorKind
 import kotlinx.coroutines.CancellationException
@@ -11,7 +13,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
@@ -27,6 +33,8 @@ import kotlinx.coroutines.launch
 class ShowListViewModel(
     private val searchShows: SearchShowsUseCase,
     private val getFavoriteShows: GetFavoriteShowsUseCase,
+    private val getAiringThisWeek: GetAiringThisWeekUseCase,
+    private val recommendShows: RecommendShowsUseCase,
 ) : ViewModel() {
 
     /**
@@ -51,10 +59,40 @@ class ShowListViewModel(
     private val _favorites = MutableStateFlow<List<Show>>(emptyList())
     val favorites: StateFlow<List<Show>> = _favorites.asStateFlow()
 
+    /**
+     * Séries com episódio nos últimos 7 dias, da mais popular para a menos. Se a agenda falhar, fica vazia:
+     * a tela só esconde o Top 10 e os recomendados, a busca continua funcionando.
+     */
+    private val airingThisWeek = MutableStateFlow<List<Show>>(emptyList())
+
+    /** "Top 10 da semana": as 10 mais populares da semana. */
+    val trending: StateFlow<List<Show>> = airingThisWeek
+        .map { it.take(TRENDING_SIZE) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /**
+     * "Recomendados": completa os resultados da busca até 20, com séries dos mesmos gêneros.
+     * `combine` recalcula quando a busca OU a agenda muda (como um combineLatest do RxJS):
+     * não importa qual das duas chamadas termina primeiro.
+     */
+    val recommended: StateFlow<List<Show>> = combine(_uiState, airingThisWeek, _favorites) { state, airing, favorites ->
+        val results = (state as? ShowListUiState.Success)?.shows ?: return@combine emptyList()
+        recommendShows(results, candidates = airing + favorites)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
     private var loadJob: Job? = null
 
     init {
         load()
+        viewModelScope.launch {
+            airingThisWeek.value = try {
+                getAiringThisWeek()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                emptyList()
+            }
+        }
         viewModelScope.launch {
             _favorites.value = try {
                 getFavoriteShows()
@@ -116,5 +154,6 @@ class ShowListViewModel(
     companion object {
         const val DEFAULT_QUERY = "postman"
         const val SEARCH_DEBOUNCE_MS = 400L
+        const val TRENDING_SIZE = 10
     }
 }

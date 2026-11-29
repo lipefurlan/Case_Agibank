@@ -15,6 +15,13 @@ interface ShowRepository {
     suspend fun searchShows(query: String): List<Show>
 
     /**
+     * Séries com episódio nos últimos 7 dias (TV dos EUA + streamings), sem repetidas, só com pôster,
+     * da mais popular para a menos (empate: maior nota). Guardada em memória depois da primeira chamada.
+     * Lança exceção só se todas as chamadas falharem.
+     */
+    suspend fun getAiringThisWeek(): List<Show>
+
+    /**
      * Séries favoritas do autor, buscadas pelo nome (easter egg do carrossel do topo).
      * Nunca lança exceção: as que falharem simplesmente ficam de fora.
      */

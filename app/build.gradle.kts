@@ -7,14 +7,17 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// URL do backend opcional (IA + reviews). Lida do local.properties, que não vai pro Git:
-//   backendUrl=https://seu-app.up.railway.app/
-// Vazia = o app esconde as seções de IA e reviews e funciona só com o TVmaze.
+// URL do backend (IA + reviews). Por padrão é o backend já publicado no Railway, então quem
+// clona o repositório vê a IA sem configurar nada. A URL não é segredo: a chave da Anthropic
+// fica só no servidor. Para trocar ou desligar, use o local.properties (não vai pro Git):
+//   backendUrl=https://outro-app.up.railway.app/   -> usa outro backend
+//   backendUrl=                                     -> vazio: esconde IA e reviews (só TVmaze)
 val localProps = Properties().apply {
     val file = rootProject.file("local.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
-val backendUrl: String = (localProps.getProperty("backendUrl") ?: System.getenv("BACKEND_URL") ?: "").trim()
+val defaultBackendUrl = "https://caseagibank-production.up.railway.app/"
+val backendUrl: String = (localProps.getProperty("backendUrl") ?: System.getenv("BACKEND_URL") ?: defaultBackendUrl).trim()
 
 // Versão do Git que gerou o APK: o hash curto do commit (ex.: "a26b9f4") e a branch.
 // Aparece no rodapé da lista, para saber exatamente qual código está rodando no aparelho.

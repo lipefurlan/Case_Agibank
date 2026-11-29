@@ -12,8 +12,13 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
 
 /**
  * Implementação que fala com o TVmaze e guarda a última busca em memória.
@@ -26,17 +31,48 @@ import kotlinx.coroutines.withContext
 class ShowRepositoryImpl(
     private val api: TvMazeApi,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val daysBack: Int = 7,
 ) : ShowRepository {
 
     // Mutex = um "synchronized" para coroutines: protege o mapa de acessos simultâneos.
     private val mutex = Mutex()
     private val cache = LinkedHashMap<Int, Show>()
     private val extrasCache = HashMap<Int, ShowExtras>()
+    private var airingThisWeek: List<Show>? = null
 
     override suspend fun searchShows(query: String): List<Show> = withContext(ioDispatcher) {
         val shows = api.searchShows(query).map { it.show.toDomain() }
         mutex.withLock { shows.forEach { cache[it.id] = it } }
         shows
+    }
+
+    override suspend fun getAiringThisWeek(): List<Show> {
+        mutex.withLock { airingThisWeek }?.let { return it }
+        return withContext(ioDispatcher) {
+            // 7 dias x (TV + streaming) = 14 chamadas. O semáforo deixa só 3 no ar ao mesmo tempo,
+            // para não estourar o limite de pedidos do TVmaze (e não atrasar a busca principal).
+            val gate = Semaphore(3)
+            val days = coroutineScope {
+                lastDays(daysBack).flatMap { date ->
+                    listOf(
+                        async { gate.withPermit { runCatching { api.getSchedule(country = "US", date = date) } } },
+                        async { gate.withPermit { runCatching { api.getWebSchedule(date = date) } } },
+                    )
+                }.awaitAll()
+            }
+            // Um dia que falhou só fica de fora. Se TODOS falharem, aí sim é erro.
+            if (days.all { it.isFailure }) throw days.first().exceptionOrNull()!!
+            val shows = days.flatMap { it.getOrDefault(emptyList()) }
+                .mapNotNull { it.anyShow?.toDomain() }
+                .filter { it.imageUrl != null }
+                .distinctBy { it.id } // uma série com vários episódios na semana aparece várias vezes
+                .sortedWith(compareByDescending<Show> { it.popularity ?: 0 }.thenByDescending { it.rating ?: 0.0 })
+            mutex.withLock {
+                airingThisWeek = shows
+                shows.forEach { cache.putIfAbsent(it.id, it) }
+            }
+            shows
+        }
     }
 
     override suspend fun getFavorites(names: List<String>): List<Show> = withContext(ioDispatcher) {
@@ -65,4 +101,16 @@ class ShowRepositoryImpl(
     }
 
     override suspend fun cachedShows(): List<Show> = mutex.withLock { cache.values.toList() }
+}
+
+/**
+ * Hoje e os dias anteriores no formato do TVmaze ("2026-11-27"), do mais recente para o mais antigo.
+ * Usa Calendar em vez de java.time porque o app roda a partir do Android 7 (API 24).
+ */
+internal fun lastDays(count: Int, now: Calendar = Calendar.getInstance()): List<String> {
+    val format = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+    val day = now.clone() as Calendar
+    return List(count) {
+        format.format(day.time).also { day.add(Calendar.DAY_OF_YEAR, -1) }
+    }
 }

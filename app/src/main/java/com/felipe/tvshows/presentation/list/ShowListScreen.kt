@@ -46,6 +46,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -94,6 +95,8 @@ fun ShowListRoute(
     val favorites by viewModel.favorites.collectAsStateWithLifecycle()
     val searchText by viewModel.query.collectAsStateWithLifecycle()
     val searchedTerm by viewModel.searchedTerm.collectAsStateWithLifecycle()
+    val trending by viewModel.trending.collectAsStateWithLifecycle()
+    val recommended by viewModel.recommended.collectAsStateWithLifecycle()
     ShowListScreen(
         state = state,
         favorites = favorites,
@@ -103,6 +106,8 @@ fun ShowListRoute(
         searchText = searchText,
         onSearchTextChange = viewModel::onQueryChange,
         onSearch = viewModel::searchNow,
+        trending = trending,
+        recommended = recommended,
     )
 }
 
@@ -116,6 +121,8 @@ fun ShowListScreen(
     searchText: String = "",
     onSearchTextChange: (String) -> Unit = {},
     onSearch: () -> Unit = {},
+    trending: List<Show> = emptyList(),
+    recommended: List<Show> = emptyList(),
 ) {
     val c = Series.colors
     // A animação de entrada (cards "sendo distribuídos") roda uma vez só.
@@ -175,6 +182,9 @@ fun ShowListScreen(
                     shows = state.shows,
                     fanShows = hero.shows,
                     fanLabel = stringResource(if (hero.fromSearch) R.string.list_hero_featured else R.string.list_hero_favorites),
+                    query = query,
+                    trending = trending,
+                    recommended = recommended,
                     animate = !introPlayed,
                     onOpenShow = onOpenShow,
                 )
@@ -216,12 +226,20 @@ private fun AppBar(
     }
 }
 
-/** Grade de 2 colunas. O carrossel do topo e o rótulo "Todas as séries" entram como itens de largura total. */
+/**
+ * Grade de 2 colunas, de cima para baixo:
+ *   carrossel de favoritas -> "Top 10 da semana" (linha horizontal)
+ *   -> "Resultados para “postman”" (a busca, até 10) -> "Recomendados" (completa até 20).
+ * Rótulos, carrossel e rodapé entram como itens de largura total.
+ */
 @Composable
 private fun ShowGrid(
     shows: List<Show>,
     fanShows: List<Show>,
     fanLabel: String,
+    query: String,
+    trending: List<Show>,
+    recommended: List<Show>,
     animate: Boolean,
     onOpenShow: (Show, Rect?) -> Unit,
 ) {
@@ -238,8 +256,13 @@ private fun ShowGrid(
         item(span = { GridItemSpan(maxLineSpan) }, key = "fan", contentType = "fan") {
             HeroCarousel(shows = fanShows, label = fanLabel, onOpenShow = onOpenShow)
         }
+        if (trending.isNotEmpty()) {
+            item(span = { GridItemSpan(maxLineSpan) }, key = "trending", contentType = "trending") {
+                TrendingRow(trending, onOpenShow = onOpenShow, modifier = Modifier.padding(top = 4.dp))
+            }
+        }
         item(span = { GridItemSpan(maxLineSpan) }, key = "label", contentType = "label") {
-            Text(stringResource(R.string.list_all_shows).uppercase(), style = Series.type.label)
+            Text(stringResource(R.string.list_results_for, query).uppercase(), style = Series.type.label)
         }
         itemsIndexed(shows, key = { _, show -> show.id }, contentType = { _, _ -> "show" }) { index, show ->
             ShowCard(
@@ -248,6 +271,19 @@ private fun ShowGrid(
                 // Cada card entra um pouco depois do anterior, girando de leve (como cartas na mesa).
                 modifier = Modifier.rise(delayMillis = 260 + index * 55, enabled = animate, distance = 22.dp, rotation = -4f),
             )
+        }
+        if (recommended.isNotEmpty()) {
+            item(span = { GridItemSpan(maxLineSpan) }, key = "recommended-label", contentType = "label") {
+                Text(
+                    stringResource(R.string.list_recommended).uppercase(),
+                    style = Series.type.label,
+                    modifier = Modifier.padding(top = 14.dp),
+                )
+            }
+            // Chave com prefixo: a chave precisa ser única na grade inteira.
+            items(recommended, key = { "r-${it.id}" }, contentType = { "show" }) { show ->
+                ShowCard(show = show, onOpen = onOpenShow)
+            }
         }
         item(span = { GridItemSpan(maxLineSpan) }, key = "navbar") {
             Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {

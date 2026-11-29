@@ -2,7 +2,9 @@ package com.felipe.tvshows.presentation.list
 
 import com.felipe.tvshows.domain.model.ErrorKind
 import com.felipe.tvshows.domain.repository.ShowRepository
+import com.felipe.tvshows.domain.usecase.GetAiringThisWeekUseCase
 import com.felipe.tvshows.domain.usecase.GetFavoriteShowsUseCase
+import com.felipe.tvshows.domain.usecase.RecommendShowsUseCase
 import com.felipe.tvshows.domain.usecase.SearchShowsUseCase
 import com.felipe.tvshows.testutil.MainDispatcherRule
 import com.felipe.tvshows.testutil.show
@@ -32,12 +34,19 @@ class ShowListViewModelTest {
 
     private val repository: ShowRepository = mockk()
 
-    private fun viewModel() = ShowListViewModel(SearchShowsUseCase(repository), GetFavoriteShowsUseCase(repository))
+    private fun viewModel() = ShowListViewModel(
+        SearchShowsUseCase(repository),
+        GetFavoriteShowsUseCase(repository),
+        GetAiringThisWeekUseCase(repository),
+        RecommendShowsUseCase(),
+    )
 
     @Before
     fun setUp() {
         // O leque de favoritas (easter egg) é um fluxo à parte; por padrão volta vazio.
         coEvery { repository.getFavorites(any()) } returns emptyList()
+        // A agenda do dia (Top 10 e recomendados) também é à parte; por padrão vazia.
+        coEvery { repository.getAiringThisWeek() } returns emptyList()
     }
 
     @Test
@@ -154,5 +163,38 @@ class ShowListViewModelTest {
 
         assertEquals(ShowListUiState.Empty, viewModel.uiState.value)
         coVerify(exactly = 1) { repository.searchShows("xyz") }
+    }
+
+    @Test
+    fun `top 10 mostra as 10 primeiras da agenda do dia`() = runTest {
+        coEvery { repository.searchShows(any()) } returns listOf(show())
+        coEvery { repository.getAiringThisWeek() } returns (100..114).map { show(it, "S$it") }
+
+        assertEquals((100..109).toList(), viewModel().trending.value.map { it.id })
+    }
+
+    @Test
+    fun `recomendados completam a busca ate 20 com generos parecidos`() = runTest {
+        val results = (1..8).map { show(it, "R$it", genres = listOf("Children")) }
+        val pool = (100..130).map { show(it, "P$it", genres = listOf(if (it % 2 == 0) "Children" else "Horror")) }
+        coEvery { repository.searchShows(any()) } returns results
+        coEvery { repository.getAiringThisWeek() } returns pool
+
+        val recommended = viewModel().recommended.value
+
+        assertEquals(12, recommended.size) // 8 resultados + 12 recomendados = 20
+        assertEquals(true, recommended.all { "Children" in it.genres })
+    }
+
+    @Test
+    fun `agenda falhando so esconde top 10 e recomendados`() = runTest {
+        coEvery { repository.searchShows(any()) } returns listOf(show())
+        coEvery { repository.getAiringThisWeek() } throws IOException()
+
+        val viewModel = viewModel()
+
+        assertEquals(emptyList<Any>(), viewModel.trending.value)
+        assertEquals(emptyList<Any>(), viewModel.recommended.value)
+        assertEquals(ShowListUiState.Success(listOf(show())), viewModel.uiState.value)
     }
 }

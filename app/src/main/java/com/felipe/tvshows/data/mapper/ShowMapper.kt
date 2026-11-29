@@ -24,6 +24,8 @@ fun ShowDto.toDomain(): Show = Show(
     language = language,
     rating = rating?.average,
     streamingOptions = streamingOptions(),
+    popularity = weight,
+    channel = (webChannel?.name ?: network?.name)?.takeIf { it.isNotBlank() },
 )
 
 /**

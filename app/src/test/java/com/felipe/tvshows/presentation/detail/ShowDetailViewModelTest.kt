@@ -114,7 +114,7 @@ class ShowDetailViewModelTest {
     @Test
     fun `parecidas vem das series em memoria com genero em comum`() = runTest {
         val current = show(1, genres = listOf("Drama", "Children"))
-        val drama = show(2, "Dark", genres = listOf("Drama"))
+        val drama = show(2, "Dark", genres = listOf("Children", "Drama"))
         coEvery { showRepository.getShow(1) } returns current
         coEvery { showRepository.cachedShows() } returns listOf(current, drama, show(3, "Comedy", genres = listOf("Comedy")))
 
