@@ -4,7 +4,9 @@ App Android em Kotlin + Jetpack Compose que lista as séries da busca
 [`api.tvmaze.com/search/shows?q=postman`](https://api.tvmaze.com/search/shows?q=postman)
 e mostra o detalhe de cada uma. Case técnico de Felipe Furlan para a vaga de Desenvolvedor Android Júnior.
 
-> 🎬 **[Vídeo da arquitetura](docs/video/arquitetura.mp4)** (2 min, em português, com narração): camadas, MVVM e os 4 estados da tela, cache, Fragments, de onde vem o "Assistir em…", a IA com backend e os testes.
+<a href="docs/video/arquitetura.mp4"><img src="docs/video/capa.jpg" width="720" alt="Vídeo da arquitetura: clique para assistir"></a>
+
+> 🎬 **Vídeo da arquitetura** (2 min, em português, com narração; clique na imagem para assistir): camadas, MVVM e os 4 estados da tela, cache, Fragments, de onde vem o "Assistir em…", a IA com backend e os testes.
 
 | Pasta | O que é |
 | --- | --- |
