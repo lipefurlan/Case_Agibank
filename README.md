@@ -126,6 +126,10 @@ Os estados de carregando, erro e vazio estão em [Os 4 estados da lista](#os-4-e
 
 ## Arquitetura, camada por camada
 
+<img src="docs/arquitetura.png" width="900" alt="Diagrama das camadas presentation, domain e data, com o Koin ligando tudo">
+
+<details><summary>Versão em texto do diagrama</summary>
+
 ```
 ┌──────────────────────── presentation ────────────────────────┐
 │ MainActivity (Navigator)                                     │
@@ -149,6 +153,8 @@ Os estados de carregando, erro e vazio estão em [Os 4 estados da lista](#os-4-e
 └──────────────────────────────────────────────────────────────┘
         di/AppModule.kt (Koin) liga tudo
 ```
+
+</details>
 
 O caminho de um toque, do começo ao fim:
 
