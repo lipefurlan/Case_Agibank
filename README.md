@@ -413,6 +413,7 @@ O planejamento foi feito num quadro com etapas grandes, cada uma com passos e um
 | Crashlytics (opcional) | ver abaixo | 📝 documentado |
 | IA personalizada (próximo passo) | um formulário de gosto (gêneros que curto e que não curto, salvos no DataStore) vai junto no pedido, e a opinião da IA leva isso em conta | 📋 a fazer |
 | IA lê as reviews (próximo passo) | o backend coloca as reviews da série no prompt, e o rodapé da opinião passa a dizer em quantas ela se baseou | 📋 a fazer |
+| Recomendações pelas reviews (próximo passo) | a lista recomenda séries com base nas reviews dos usuários (as mais bem avaliadas e parecidas com as que você curtiu) | 📋 a fazer |
 
 ---
 
