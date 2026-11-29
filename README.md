@@ -380,6 +380,6 @@ Não está ligado para não exigir um projeto Firebase de quem for rodar o case.
 - **Recomendados.** Completam a busca até 20 séries, pelos gêneros que mais aparecem nos resultados e no mesmo idioma.
 - **Parecidas sem chamada de rede.** `GetSimilarShowsUseCase` escolhe entre séries já carregadas: mesmo idioma (não mistura Marvel com Dark), 2 gêneros em comum quando a série tem 2 ou mais, +3 pontos para o mesmo canal, desempate por popularidade e nota.
 - **Resumo HTML sem WebView.** `HtmlSummary` converte `<p>`, `<b>`, `<i>` e entidades em texto do Compose. Mais leve que uma WebView e segue a fonte e as cores do app.
-- **Material 3 só onde vale.** O visual segue um protótipo próprio (minimalista, laranja só como identidade). Bottom sheet e campo de texto usam Material 3 porque gestos e teclado são difíceis de acertar do zero.
+- **Material 3 só onde vale.** O visual segue um protótipo próprio (minimalista, com o azul do Agibank só como destaque). Bottom sheet e campo de texto usam Material 3 porque gestos e teclado são difíceis de acertar do zero.
 - **minSdk 24.** Cobre aparelhos antigos (testei num celular velho). Recursos novos, como abrir direto no app do streaming (Android 11), têm alternativa para versões anteriores.
 - **Versão no rodapé.** O hash do commit aparece no fim da lista, para saber exatamente qual código está rodando no aparelho.
