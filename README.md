@@ -4,7 +4,7 @@ App Android em Kotlin + Jetpack Compose que lista as séries da busca
 [`api.tvmaze.com/search/shows?q=postman`](https://api.tvmaze.com/search/shows?q=postman)
 e mostra o detalhe de cada uma. Case técnico de Felipe Furlan para a vaga de Desenvolvedor Android Júnior.
 
-> 🎬 **Vídeo da arquitetura (2 min 45 s, em português):** _link entra aqui quando o vídeo estiver pronto_
+> 🎬 **[Vídeo da arquitetura](docs/video/arquitetura.mp4)** (1 min 55 s, em português, com narração): camadas, MVVM, cache, Fragments, de onde vem o "Assistir em…", a IA com backend e os testes.
 
 | Pasta | O que é |
 | --- | --- |
@@ -331,7 +331,7 @@ O planejamento foi feito num quadro com etapas grandes, cada uma com passos e um
 | Elenco e episódios (extra) | elenco com foto e contagem de episódios | ✅ |
 | Assistir no streaming (extra) | abre o app ou o navegador | ✅ |
 | IA e reviews (extra) | funciona com o backend e some sem ele | ✅ |
-| Testes manuais, README e vídeo | README explica o porquê de cada decisão | ✅ |
+| Testes manuais, README e vídeo | README explica o porquê de cada decisão; vídeo em `docs/video/` | ✅ |
 | Revisão final e entrega | teste do zero em outra máquina | ⏳ |
 | Crashlytics (opcional) | ver abaixo | 📝 documentado |
 
