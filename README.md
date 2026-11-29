@@ -4,7 +4,7 @@ App Android em Kotlin + Jetpack Compose que lista as séries da busca
 [`api.tvmaze.com/search/shows?q=postman`](https://api.tvmaze.com/search/shows?q=postman)
 e mostra o detalhe de cada uma. Case técnico de Felipe Furlan para a vaga de Desenvolvedor Android Júnior.
 
-> 🎬 **[Vídeo da arquitetura](docs/video/arquitetura.mp4)** (1 min 55 s, em português, com narração): camadas, MVVM, cache, Fragments, de onde vem o "Assistir em…", a IA com backend e os testes.
+> 🎬 **[Vídeo da arquitetura](docs/video/arquitetura.mp4)** (2 min, em português, com narração): camadas, MVVM e os 4 estados da tela, cache, Fragments, de onde vem o "Assistir em…", a IA com backend e os testes.
 
 | Pasta | O que é |
 | --- | --- |
@@ -32,14 +32,15 @@ O app foi desenhado em volta de uma ideia: **cada decisão precisa ter um motivo
 1. [Como rodar](#como-rodar)
 2. [O que o app faz](#o-que-o-app-faz)
 3. [Arquitetura, camada por camada](#arquitetura-camada-por-camada)
-4. [Ponte com o que eu já conhecia](#ponte-com-o-que-eu-já-conhecia)
-5. [De onde vem o "Assistir no Disney+"](#de-onde-vem-o-assistir-no-disney)
-6. [Bibliotecas e por que cada uma](#bibliotecas-e-por-que-cada-uma)
-7. [Testes](#testes)
-8. [Organização do Git](#organização-do-git)
-9. [Kanban](#kanban)
-10. [Extras: IA e reviews](#extras-ia-e-reviews)
-11. [Escolhas que vale conhecer](#escolhas-que-vale-conhecer)
+4. [Os 4 estados da lista](#os-4-estados-da-lista)
+5. [Ponte com o que eu já conhecia](#ponte-com-o-que-eu-já-conhecia)
+6. [De onde vem o "Assistir no Disney+"](#de-onde-vem-o-assistir-no-disney)
+7. [Bibliotecas e por que cada uma](#bibliotecas-e-por-que-cada-uma)
+8. [Testes](#testes)
+9. [Organização do Git](#organização-do-git)
+10. [Kanban](#kanban)
+11. [Extras: IA e reviews](#extras-ia-e-reviews)
+12. [Escolhas que vale conhecer](#escolhas-que-vale-conhecer)
 
 ---
 
@@ -63,7 +64,7 @@ Funciona a partir do Android 7.0 (API 24).
 
 ### Linha de comando
 ```bash
-./gradlew testDebugUnitTest   # todos os testes (inclusive o de UI, via Robolectric)
+./gradlew testDebugUnitTest   # roda os testes unitários
 ./gradlew assembleDebug       # gera app/build/outputs/apk/debug/app-debug.apk
 ./gradlew installDebug        # instala no aparelho/emulador conectado
 ```
@@ -149,6 +150,57 @@ app/src/main/java/com/felipe/tvshows/
 
 ---
 
+## Os 4 estados da lista
+
+A tela de lista nunca "adivinha" o que mostrar: ela recebe um `ShowListUiState` do ViewModel e desenha exatamente aquele caso.
+
+```kotlin
+sealed interface ShowListUiState {
+    data object Loading : ShowListUiState                          // carregando
+    data class Success(val shows: List<Show>) : ShowListUiState    // deu certo, com séries
+    data object Empty : ShowListUiState                            // deu certo, mas sem séries
+    data class Error(val kind: ErrorKind) : ShowListUiState        // falhou (rede, servidor...)
+}
+```
+
+Quem decide o estado é o `ShowListViewModel.fetch()`: começa em `Loading`, chama a busca e termina em `Success`, `Empty` ou `Error`. Clique em cada estado para ver a tela:
+
+<details>
+<summary><b>⏳ Loading</b>: ao abrir o app ou ao tocar em "Tentar novamente"</summary>
+
+<img src="docs/estados/loading.png" width="280" alt="Lista no estado carregando">
+
+Aparece enquanto a chamada ao TVmaze não volta. É o valor inicial do `StateFlow`, então a tela nunca começa vazia.
+</details>
+
+<details>
+<summary><b>✅ Success</b>: a busca voltou com séries</summary>
+
+<img src="docs/estados/success.png" width="280" alt="Lista com as séries da busca postman">
+
+`Success(shows)` carrega a lista. A tela mostra os pôsteres; tocar num deles abre o detalhe.
+</details>
+
+<details>
+<summary><b>📭 Empty</b>: a busca deu certo, mas não achou nada</summary>
+
+<img src="docs/estados/empty.png" width="280" alt="Lista vazia">
+
+Separado de `Success` de propósito: uma lista vazia precisa de uma mensagem ("Nenhuma série encontrada"), não de uma tela em branco. Dá para ver buscando um nome que não existe.
+</details>
+
+<details>
+<summary><b>⚠️ Error</b>: sem internet ou servidor fora do ar</summary>
+
+<img src="docs/estados/error.png" width="280" alt="Lista com erro de conexão e botão Tentar novamente">
+
+`Error(kind)` diz o tipo do problema (`ErrorKind`: rede, servidor ou desconhecido), e a tela escolhe a mensagem. O botão "Tentar novamente" chama `retry()`, que volta para `Loading`. Dá para ver com o celular em modo avião (é o teste manual 1).
+</details>
+
+Como é uma `sealed interface`, o `when` da tela é obrigado a tratar os 4 casos: esquecer o `Error` vira erro de compilação. O `ShowListViewModelTest` cobre os caminhos até `Success`, `Empty` e `Error`.
+
+---
+
 ## Ponte com o que eu já conhecia
 
 Meu repertório vem de REST com Java no backend e Angular no front. A maior parte dos conceitos tem um equivalente direto:
@@ -217,7 +269,6 @@ O mesmo campo serve à regra de "Parecidas com esta": duas séries no mesmo cana
 | **Material 3** | Bottom sheet e campo de texto | Só onde reimplementar seria arriscado (gestos e teclado). O resto segue o protótipo próprio. |
 | **JUnit 4 · MockK · coroutines-test** | Testes | Pedidos no case. MockK entende `suspend`; `runTest` controla o tempo das coroutines. |
 | **MockWebServer** | Servidor HTTP falso | Testa Retrofit + JSON de verdade sem internet. |
-| **Robolectric + compose-ui-test** | Teste de UI na JVM | Desenha a tela e clica nela sem emulador, então roda no CI. |
 
 Fontes: Bricolage Grotesque, Instrument Sans e JetBrains Mono (licença SIL OFL, em `docs/fonts-OFL.txt`).
 
@@ -228,18 +279,15 @@ Fontes: Bricolage Grotesque, Instrument Sans e JetBrains Mono (licença SIL OFL,
 ### Unitários (rodam no CI a cada push)
 `./gradlew testDebugUnitTest`
 
-| Arquivo | O que garante |
-|---|---|
-| `ShowListViewModelTest` | sucesso, vazio, erro de rede e de servidor, **Tentar novamente**, rotação não refaz a chamada, Top 10 e recomendados |
-| `ShowDetailViewModelTest` | carrega a série, resumo nulo, erro e retry, elenco/episódios, parecidas, IA e reviews |
-| `ShowRepositoryImplTest` | Retrofit + JSON real no MockWebServer: url chamada, parse, cache do detalhe, embed de elenco, erro 500 |
-| `ShowMapperTest` | imagem e resumo nulos, http → https, elenco, opções de streaming |
-| `HtmlSummaryTest` | tags removidas, negrito, parágrafos, entidades HTML, nulo |
-| `GetSimilarShowsUseCaseTest` | mesmo idioma, gêneros em comum, bônus do mesmo canal, desempate |
-| `RecommendShowsUseCaseTest` | pesos por gênero, sem repetir resultados, filtro de idioma |
-| `HeroSelectionTest` | escolha das séries do carrossel do topo |
-| `BackendRepositoriesTest` | corpo enviado à IA, veredito, 429 e 503, leitura das reviews |
-| `ShowListScreenTest` | **teste de UI**: o estado de erro mostra a mensagem e "Tentar novamente" chama o retry |
+São três arquivos, um por camada, cada um cobrindo um dos exemplos do enunciado:
+
+| Arquivo | Camada | O que garante |
+|---|---|---|
+| `ShowListViewModelTest` (4 testes) | presentation | o ViewModel termina em **sucesso**, **vazio** ou **erro de rede**, e ler o estado várias vezes não refaz a chamada (rotação). Usa MockK e coroutines-test |
+| `ShowMapperTest` (3 testes) | data | a **transformação dos dados da API**: os campos principais, imagem e resumo ausentes viram `null`, imagem http vira https. JUnit puro |
+| `ShowRepositoryImplTest` (3 testes) | data | Retrofit + JSON de verdade num servidor falso (MockWebServer): a url chamada e o parse, o detalhe vindo do cache sem nova chamada, e o erro 500 virando `HttpException` |
+
+Poucos testes de propósito: o enunciado pede pelo menos um, e cada um destes eu sei explicar linha por linha.
 
 O relatório HTML fica em `app/build/reports/tests/testDebugUnitTest/` e como artefato `test-report` em cada execução do Actions.
 
