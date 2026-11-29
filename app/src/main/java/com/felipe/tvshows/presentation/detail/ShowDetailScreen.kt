@@ -137,8 +137,7 @@ fun ShowDetailRoute(
             startBounds = startBounds,
             actions = actions,
             extras = {
-                val reviewCount = (reviews as? ReviewsUiState.Ready)?.summary?.count ?: 0
-                InsightSection(insight, reviewCount, onAsk = { viewModel.askInsight(language) })
+                InsightSection(insight, onAsk = { viewModel.askInsight(language) })
             },
             belowSummary = {
                 CastSection(extras)
