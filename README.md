@@ -411,6 +411,8 @@ O planejamento foi feito num quadro com etapas grandes, cada uma com passos e um
 | Testes manuais, README e vídeo | README explica o porquê de cada decisão; vídeo em `docs/video/` | ✅ |
 | Revisão final e entrega | teste do zero em outra máquina | ⏳ |
 | Crashlytics (opcional) | ver abaixo | 📝 documentado |
+| IA personalizada (próximo passo) | um formulário de gosto (gêneros que curto e que não curto, salvos no DataStore) vai junto no pedido, e a opinião da IA leva isso em conta | 📋 a fazer |
+| IA lê as reviews (próximo passo) | o backend coloca as reviews da série no prompt, e o rodapé da opinião passa a dizer em quantas ela se baseou | 📋 a fazer |
 
 ---
 

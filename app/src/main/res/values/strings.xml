@@ -82,7 +82,7 @@
     <string name="ai_verdict_yes">Vale sim</string>
     <string name="ai_verdict_maybe">Depende</string>
     <string name="ai_verdict_skip">Pode pular</string>
-    <string name="ai_footer">Claude via seu backend · baseado na sinopse e em %1$d reviews</string>
+    <string name="ai_footer">Claude via seu backend · baseado na sinopse</string>
     <string name="ai_error">A IA não respondeu agora. O resto do app continua funcionando.</string>
     <string name="ai_unavailable">A IA está indisponível no momento.</string>
     <string name="ai_limit">Você atingiu o limite de perguntas de hoje.</string>
