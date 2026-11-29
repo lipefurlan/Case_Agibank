@@ -422,6 +422,9 @@ O planejamento foi feito num quadro com etapas grandes, cada uma com passos e um
 | IA personalizada (próximo passo) | um formulário de gosto (gêneros que curto e que não curto, salvos no DataStore) vai junto no pedido, e a opinião da IA leva isso em conta | 📋 a fazer |
 | IA lê as reviews (próximo passo) | o backend coloca as reviews da série no prompt, e o rodapé da opinião passa a dizer em quantas ela se baseou | 📋 a fazer |
 | Recomendações pelas reviews (próximo passo) | a lista recomenda séries com base nas reviews dos usuários (as mais bem avaliadas e parecidas com as que você curtiu) | 📋 a fazer |
+| Login com perfil de usuário (próximo passo) | entrar com uma conta (ex.: Google) no lugar do id anônimo do aparelho; o backend passa a saber quem é quem | 📋 a fazer |
+| Criar perfil (próximo passo) | favoritas, gosto e reviews ficam na conta e aparecem iguais em qualquer aparelho | 📋 a fazer |
+| Compartilhar série (próximo passo) | botão no detalhe abre o compartilhar do Android com o nome e o link da série | 📋 a fazer |
 
 ---
 
