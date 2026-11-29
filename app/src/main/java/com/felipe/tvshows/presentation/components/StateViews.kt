@@ -97,7 +97,7 @@ fun pulse(): Float {
 }
 
 /**
- * Linha de 1dp com um trecho laranja correndo da esquerda para a direita (progresso indeterminado).
+ * Linha de 1dp com um trecho azul correndo da esquerda para a direita (progresso indeterminado).
  * Quando `active = false` fica só a linha fina.
  */
 @Composable
