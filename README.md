@@ -30,7 +30,7 @@ O app foi desenhado em volta de uma ideia: **cada decisão precisa ter um motivo
 
 ## Sumário
 1. [Como rodar](#como-rodar)
-2. [O que o app faz](#o-que-o-app-faz)
+2. [O que o app faz](#o-que-o-app-faz) (com as [telas](#telas))
 3. [Arquitetura, camada por camada](#arquitetura-camada-por-camada)
 4. [Os 4 estados da lista](#os-4-estados-da-lista)
 5. [Ponte com o que eu já conhecia](#ponte-com-o-que-eu-já-conhecia)
@@ -90,6 +90,35 @@ Funciona a partir do Android 7.0 (API 24).
 - **"Vale a pena assistir?" com IA** e **reviews anônimas**, via backend próprio.
 - **Modo escuro** que segue o sistema e **acessibilidade** (alvos de 48dp, descrições para leitor de tela, títulos marcados como heading, fonte que acompanha o sistema).
 - Transição do pôster da lista até o detalhe, e um pequeno easter egg no carrossel do topo.
+
+### Telas
+
+Prints do APK rodando, nos temas claro e escuro (o tema segue o do sistema).
+
+<table>
+  <tr>
+    <th></th>
+    <th>Claro</th>
+    <th>Escuro</th>
+  </tr>
+  <tr>
+    <td><b>Lista</b><br>Favoritas, Top 10 da semana e resultados da busca</td>
+    <td><img src="docs/telas/lista-claro.jpg" width="260" alt="Lista no tema claro"></td>
+    <td><img src="docs/telas/lista-escuro.jpg" width="260" alt="Lista no tema escuro"></td>
+  </tr>
+  <tr>
+    <td><b>Detalhe</b><br>Botão "Assistir no Apple TV" e a opinião da IA</td>
+    <td><img src="docs/telas/detalhe-claro.jpg" width="260" alt="Detalhe no tema claro"></td>
+    <td><img src="docs/telas/detalhe-escuro.jpg" width="260" alt="Detalhe no tema escuro"></td>
+  </tr>
+  <tr>
+    <td><b>Mais abaixo no detalhe</b><br>Elenco, episódios e "Parecidas com esta"</td>
+    <td><img src="docs/telas/elenco-parecidas-claro.jpg" width="260" alt="Elenco e parecidas no tema claro"></td>
+    <td><img src="docs/telas/elenco-parecidas-escuro.jpg" width="260" alt="Elenco e parecidas no tema escuro"></td>
+  </tr>
+</table>
+
+Os estados de carregando, erro e vazio estão em [Os 4 estados da lista](#os-4-estados-da-lista).
 
 ---
 
