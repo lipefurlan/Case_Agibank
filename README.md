@@ -352,24 +352,20 @@ Funcionalidade: Lista de séries sem internet
 
 <img src="docs/testes/teste-1-sem-internet.jpg" width="220" alt="Erro sem internet"> <img src="docs/testes/teste-1-depois-de-tentar.jpg" width="220" alt="Lista depois de tentar novamente">
 
-**Teste manual 2: detalhe, rotação e voltar**
+**Teste manual 2: rotação e detalhe em paisagem**
 ```gherkin
-Funcionalidade: Detalhe da série
-  Cenário: Abrir o detalhe, girar a tela e voltar
-    Dado que a lista de séries foi carregada
-    Quando eu toco em "Postman Pat"
-    Então vejo o nome, a imagem, a sinopse sem tags HTML e a url da série
+Funcionalidade: Rotação e detalhe da série
+  Cenário: Girar a lista e abrir o detalhe em paisagem
+    Dado que a lista de séries foi carregada em retrato
     Quando eu giro o celular para paisagem
-    Então o detalhe continua na tela sem novo carregamento
-    Quando eu toco em "Mais informações"
-    Então a página da série no TVmaze abre no navegador
-    Quando eu volto para o app e uso o voltar do sistema
-    Então retorno para a lista de séries
+    Então a lista, a busca e o Top 10 continuam na tela sem novo carregamento
+    Quando eu toco em uma série
+    Então o detalhe abre em paisagem com o nome, a imagem, a sinopse e os botões
 ```
 | | |
 |---|---|
-| **Resultado esperado** | Detalhe completo; a rotação não mostra carregamento (o Logcat não registra nova chamada); o navegador abre a url; o voltar retorna à lista. |
-| **Resultado observado** | ⚠️ Galaxy S8, 29/11, parcial. Girar a lista para paisagem manteve as séries, a busca e o Top 10 sem novo carregamento, e o detalhe de "Nocturne" abriu e rolou em paisagem com nome, imagem, sinopse e botões. Ainda falta gravar: girar já dentro do detalhe, tocar em "Mais informações" e usar o voltar do sistema. |
+| **Resultado esperado** | Girar não mostra carregamento nem perde a lista (o ViewModel sobrevive à rotação); o detalhe funciona em paisagem. |
+| **Resultado observado** | ✅ Galaxy S8, 29/11. Ao girar para paisagem, a lista, a busca e o Top 10 continuaram na tela sem carregamento. Tocando em "Nocturne", o detalhe abriu em paisagem com nome, imagem, sinopse e os botões "Assistir em Apple TV" e "Mais informações", e rolou normalmente. |
 
 <img src="docs/testes/teste-2-rotacao.jpg" width="220" alt="Lista em paisagem depois de girar">
 

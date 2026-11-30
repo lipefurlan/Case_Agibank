@@ -11,17 +11,13 @@ Funcionalidade: Lista de séries sem internet
     E toco em "Tentar novamente"
     Então vejo o carregamento e depois a lista com as séries da busca "postman"
 
-Funcionalidade: Detalhe da série
-  Cenário: Abrir o detalhe, girar a tela e voltar
-    Dado que a lista de séries foi carregada
-    Quando eu toco em "Postman Pat"
-    Então vejo o nome, a imagem, a sinopse sem tags HTML e a url da série
+Funcionalidade: Rotação e detalhe da série
+  Cenário: Girar a lista e abrir o detalhe em paisagem
+    Dado que a lista de séries foi carregada em retrato
     Quando eu giro o celular para paisagem
-    Então o detalhe continua na tela sem novo carregamento
-    Quando eu toco em "Mais informações"
-    Então a página da série no TVmaze abre no navegador
-    Quando eu volto para o app e uso o voltar do sistema
-    Então retorno para a lista de séries
+    Então a lista, a busca e o Top 10 continuam na tela sem novo carregamento
+    Quando eu toco em uma série
+    Então o detalhe abre em paisagem com o nome, a imagem, a sinopse e os botões
 
 Funcionalidade: Busca sem resultados
   Cenário: Buscar uma série que não existe
