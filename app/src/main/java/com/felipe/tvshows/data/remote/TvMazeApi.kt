@@ -28,10 +28,6 @@ interface TvMazeApi {
     @GET("schedule/web")
     suspend fun getWebSchedule(@Query("date") date: String): List<ScheduleItemDto>
 
-    /** Melhor resultado para um nome (usado no carrossel de favoritas do topo). */
-    @GET("singlesearch/shows")
-    suspend fun singleSearch(@Query("q") name: String): ShowDto
-
     /** Usado só quando o detalhe abre sem a série em memória (ex.: o Android matou o processo). */
     @GET("shows/{id}")
     suspend fun getShow(@Path("id") id: Int): ShowDto

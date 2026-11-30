@@ -31,7 +31,7 @@ enum class PillStyle { Solid, Ink, Outline }
 
 /**
  * Botão "pílula" do protótipo (raio 999, 48dp de altura = área de toque mínima recomendada).
- * Solid = laranja da marca (ação principal). Outline = ação secundária.
+ * Solid = azul da marca (ação principal). Outline = ação secundária.
  */
 @Composable
 fun PillButton(

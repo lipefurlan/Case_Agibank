@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * ViewModel da lista.
@@ -53,8 +54,8 @@ class ShowListViewModel(
     val uiState: StateFlow<ShowListUiState> = _uiState.asStateFlow()
 
     /**
-     * Easter egg: o carrossel do topo mostra as séries favoritas do autor. É um fluxo separado
-     * da lista principal; se falhar, fica vazio e a tela usa as séries da busca no carrossel.
+     * Easter egg: o carrossel do topo mostra as séries favoritas do autor (embutidas no app).
+     * Se por algum motivo vier vazio, a tela usa as séries da busca no carrossel.
      */
     private val _favorites = MutableStateFlow<List<Show>>(emptyList())
     val favorites: StateFlow<List<Show>> = _favorites.asStateFlow()
@@ -81,18 +82,17 @@ class ShowListViewModel(
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     private var loadJob: Job? = null
+    private var trendingJob: Job? = null
 
+    /**
+     * Abertura em um carregamento só (antes as seções apareciam em 3 etapas):
+     *  - favoritas: vêm embutidas no app, então chegam na hora, sem rede;
+     *  - busca "postman" e Top 10 saem juntos, em paralelo;
+     *  - a tela sai do Loading quando a busca termina e o Top 10 também (ou após
+     *    [EXTRAS_WAIT_MS], para um celular lento não ficar preso; o Top 10 entra depois).
+     * O erro de tela cheia continua dependendo só da busca, que é o requisito do case.
+     */
     init {
-        load()
-        viewModelScope.launch {
-            airingThisWeek.value = try {
-                getAiringThisWeek()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                emptyList()
-            }
-        }
         viewModelScope.launch {
             _favorites.value = try {
                 getFavoriteShows()
@@ -102,6 +102,17 @@ class ShowListViewModel(
                 emptyList()
             }
         }
+        // No viewModelScope (e não dentro da busca): uma busca cancelada não cancela o Top 10.
+        trendingJob = viewModelScope.launch {
+            airingThisWeek.value = try {
+                getAiringThisWeek()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                emptyList()
+            }
+        }
+        load()
     }
 
     /** Botões "Tentar novamente" (erro) e "Atualizar" (vazio). */
@@ -143,7 +154,14 @@ class ShowListViewModel(
         _uiState.value = ShowListUiState.Loading
         _uiState.value = try {
             val shows = searchShows(term)
-            if (shows.isEmpty()) ShowListUiState.Empty else ShowListUiState.Success(shows)
+            if (shows.isEmpty()) {
+                ShowListUiState.Empty
+            } else {
+                // Se o Top 10 ainda está carregando (abertura), espera um pouco para a tela
+                // aparecer inteira de uma vez. Nas buscas seguintes ele já terminou: não espera nada.
+                trendingJob?.takeIf { it.isActive }?.let { withTimeoutOrNull(EXTRAS_WAIT_MS) { it.join() } }
+                ShowListUiState.Success(shows)
+            }
         } catch (e: CancellationException) {
             throw e // cancelamento não é erro: precisa subir para a coroutine parar de verdade
         } catch (e: Exception) {
@@ -155,5 +173,6 @@ class ShowListViewModel(
         const val DEFAULT_QUERY = "postman"
         const val SEARCH_DEBOUNCE_MS = 400L
         const val TRENDING_SIZE = 10
+        const val EXTRAS_WAIT_MS = 6_000L
     }
 }

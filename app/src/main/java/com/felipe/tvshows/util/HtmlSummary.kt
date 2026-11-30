@@ -87,10 +87,17 @@ object HtmlSummary {
         val body = match.groupValues[1]
         when {
             body.startsWith("#x") || body.startsWith("#X") ->
-                body.drop(2).toIntOrNull(16)?.let { String(Character.toChars(it)) } ?: match.value
+                body.drop(2).toIntOrNull(16)?.let(::codePointToString) ?: match.value
             body.startsWith("#") ->
-                body.drop(1).toIntOrNull()?.let { String(Character.toChars(it)) } ?: match.value
+                body.drop(1).toIntOrNull()?.let(::codePointToString) ?: match.value
             else -> namedEntities[body.lowercase()] ?: match.value
         }
     }
+
+    /**
+     * `Character.toChars` lança exceção para um número fora do Unicode (ex.: `&#99999999;`).
+     * Nesse caso devolve null e a entidade fica como veio, em vez de derrubar o detalhe.
+     */
+    private fun codePointToString(codePoint: Int): String? =
+        runCatching { String(Character.toChars(codePoint)) }.getOrNull()
 }

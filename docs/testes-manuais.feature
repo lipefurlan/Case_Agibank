@@ -22,3 +22,12 @@ Funcionalidade: Detalhe da série
     Então a página da série no TVmaze abre no navegador
     Quando eu volto para o app e uso o voltar do sistema
     Então retorno para a lista de séries
+
+Funcionalidade: Busca sem resultados
+  Cenário: Buscar uma série que não existe
+    Dado que a lista de séries foi carregada
+    Quando eu toco em "Buscar série pelo nome"
+    E digito "xyzabc123" e confirmo a busca
+    Então vejo o carregamento
+    E depois vejo a tela de lista vazia com "Nenhuma série encontrada para “xyzabc123”"
+    E o app não fecha nem mostra erro

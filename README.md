@@ -4,7 +4,9 @@ App Android em Kotlin + Jetpack Compose que lista as séries da busca
 [`api.tvmaze.com/search/shows?q=postman`](https://api.tvmaze.com/search/shows?q=postman)
 e mostra o detalhe de cada uma. Case técnico de Felipe Furlan para a vaga de Desenvolvedor Android Júnior.
 
-> 🎬 **Vídeo da arquitetura (2 min 45 s, em português):** _link entra aqui quando o vídeo estiver pronto_
+<a href="docs/video/arquitetura.mp4"><img src="docs/video/capa.jpg" width="720" alt="Vídeo da arquitetura: clique para assistir"></a>
+
+> 🎬 **Vídeo da arquitetura** (2 min, em português, com narração; clique na imagem para assistir): camadas, MVVM e os 4 estados da tela, cache, Fragments, de onde vem o "Assistir em…", a IA com backend e os testes.
 
 | Pasta | O que é |
 | --- | --- |
@@ -30,16 +32,17 @@ O app foi desenhado em volta de uma ideia: **cada decisão precisa ter um motivo
 
 ## Sumário
 1. [Como rodar](#como-rodar)
-2. [O que o app faz](#o-que-o-app-faz)
+2. [O que o app faz](#o-que-o-app-faz) (com as [telas](#telas))
 3. [Arquitetura, camada por camada](#arquitetura-camada-por-camada)
-4. [Ponte com o que eu já conhecia](#ponte-com-o-que-eu-já-conhecia)
-5. [De onde vem o "Assistir no Disney+"](#de-onde-vem-o-assistir-no-disney)
-6. [Bibliotecas e por que cada uma](#bibliotecas-e-por-que-cada-uma)
-7. [Testes](#testes)
-8. [Organização do Git](#organização-do-git)
-9. [Kanban](#kanban)
-10. [Extras: IA e reviews](#extras-ia-e-reviews)
-11. [Escolhas que vale conhecer](#escolhas-que-vale-conhecer)
+4. [Os 4 estados da lista](#os-4-estados-da-lista)
+5. [Ponte com o que eu já conhecia](#ponte-com-o-que-eu-já-conhecia)
+6. [De onde vem o "Assistir no Disney+"](#de-onde-vem-o-assistir-no-disney)
+7. [Bibliotecas e por que cada uma](#bibliotecas-e-por-que-cada-uma)
+8. [Testes](#testes)
+9. [Organização do Git](#organização-do-git)
+10. [Kanban](#kanban)
+11. [Extras: IA e reviews](#extras-ia-e-reviews)
+12. [Escolhas que vale conhecer](#escolhas-que-vale-conhecer)
 
 ---
 
@@ -63,12 +66,14 @@ Funciona a partir do Android 7.0 (API 24).
 
 ### Linha de comando
 ```bash
-./gradlew testDebugUnitTest   # todos os testes (inclusive o de UI, via Robolectric)
+./gradlew testDebugUnitTest   # roda os testes unitários
 ./gradlew assembleDebug       # gera app/build/outputs/apk/debug/app-debug.apk
 ./gradlew installDebug        # instala no aparelho/emulador conectado
 ```
 
-**Não precisa configurar nada.** A parte obrigatória fala direto com o TVmaze. A IA já aponta para o backend publicado (`https://caseagibank-production.up.railway.app/`); para desligar ou trocar, veja [Extras](#extras-ia-e-reviews).
+**Não precisa configurar nada.** Tudo que o case pede (lista, detalhe, "Mais informações", estados de carregando, erro e vazio) fala **direto com o TVmaze** e funciona sem nenhum servidor nosso.
+
+> **O backend é opcional.** Ele só atende os extras de IA ("Vale a pena assistir?") e reviews. Por padrão o app aponta para o backend publicado (`https://caseagibank-production.up.railway.app/`); se ele estiver fora do ar, só esses dois blocos mostram erro e o resto do app segue igual. Para desligar ou trocar, veja [Extras](#extras-ia-e-reviews).
 
 ---
 
@@ -90,9 +95,42 @@ Funciona a partir do Android 7.0 (API 24).
 - **Modo escuro** que segue o sistema e **acessibilidade** (alvos de 48dp, descrições para leitor de tela, títulos marcados como heading, fonte que acompanha o sistema).
 - Transição do pôster da lista até o detalhe, e um pequeno easter egg no carrossel do topo.
 
+### Telas
+
+Prints do APK rodando, nos temas claro e escuro (o tema segue o do sistema).
+
+<table>
+  <tr>
+    <th></th>
+    <th>Claro</th>
+    <th>Escuro</th>
+  </tr>
+  <tr>
+    <td><b>Lista</b><br>Favoritas, Top 10 da semana e resultados da busca</td>
+    <td><img src="docs/telas/lista-claro.jpg" width="260" alt="Lista no tema claro"></td>
+    <td><img src="docs/telas/lista-escuro.jpg" width="260" alt="Lista no tema escuro"></td>
+  </tr>
+  <tr>
+    <td><b>Detalhe</b><br>Botão "Assistir no Apple TV" e a opinião da IA</td>
+    <td><img src="docs/telas/detalhe-claro.jpg" width="260" alt="Detalhe no tema claro"></td>
+    <td><img src="docs/telas/detalhe-escuro.jpg" width="260" alt="Detalhe no tema escuro"></td>
+  </tr>
+  <tr>
+    <td><b>Mais abaixo no detalhe</b><br>Elenco, episódios e "Parecidas com esta"</td>
+    <td><img src="docs/telas/elenco-parecidas-claro.jpg" width="260" alt="Elenco e parecidas no tema claro"></td>
+    <td><img src="docs/telas/elenco-parecidas-escuro.jpg" width="260" alt="Elenco e parecidas no tema escuro"></td>
+  </tr>
+</table>
+
+Os estados de carregando, erro e vazio estão em [Os 4 estados da lista](#os-4-estados-da-lista).
+
 ---
 
 ## Arquitetura, camada por camada
+
+<img src="docs/arquitetura.png" width="900" alt="Diagrama das camadas presentation, domain e data, com o Koin ligando tudo">
+
+<details><summary>Versão em texto do diagrama</summary>
 
 ```
 ┌──────────────────────── presentation ────────────────────────┐
@@ -118,6 +156,8 @@ Funciona a partir do Android 7.0 (API 24).
         di/AppModule.kt (Koin) liga tudo
 ```
 
+</details>
+
 O caminho de um toque, do começo ao fim:
 
 1. O `ShowListFragment` cria uma `ComposeView` com a `ShowListScreen`.
@@ -126,7 +166,7 @@ O caminho de um toque, do começo ao fim:
 4. O caso de uso chama o `ShowRepository` (uma **interface**, do domínio).
 5. O `ShowRepositoryImpl` (da camada data) chama o `TvMazeApi` (Retrofit), recebe os DTOs, converte para `Show` com o mapper e guarda no cache.
 6. O ViewModel publica `Success(lista)` no `StateFlow`. O Compose redesenha a tela.
-7. Erros técnicos (`IOException`, `HttpException`) viram um `ErrorKind` (rede, servidor, desconhecido) em `util/ErrorMapping.kt`, e a tela escolhe a mensagem.
+7. Erros técnicos (`IOException`, `HttpException`) viram um `ErrorKind` (rede, limite de chamadas do TVmaze com HTTP 429, servidor, desconhecido) em `util/ErrorMapping.kt`, e a tela escolhe a mensagem.
 
 **Por que uma interface para o repositório?** O domínio diz *o que* precisa ("me dê as séries"), a camada data diz *como* (Retrofit, cache). Nos testes o ViewModel recebe um repositório falso (MockK) e não depende de internet.
 
@@ -146,6 +186,57 @@ app/src/main/java/com/felipe/tvshows/
 │   └─ common/                      Navigator, LifecycleLogger
 └─ util/                            HtmlSummary (parser do resumo), ErrorMapping
 ```
+
+---
+
+## Os 4 estados da lista
+
+A tela de lista nunca "adivinha" o que mostrar: ela recebe um `ShowListUiState` do ViewModel e desenha exatamente aquele caso.
+
+```kotlin
+sealed interface ShowListUiState {
+    data object Loading : ShowListUiState                          // carregando
+    data class Success(val shows: List<Show>) : ShowListUiState    // deu certo, com séries
+    data object Empty : ShowListUiState                            // deu certo, mas sem séries
+    data class Error(val kind: ErrorKind) : ShowListUiState        // falhou (rede, servidor...)
+}
+```
+
+Quem decide o estado é o `ShowListViewModel.fetch()`: começa em `Loading`, chama a busca e termina em `Success`, `Empty` ou `Error`. Clique em cada estado para ver a tela:
+
+<details>
+<summary><b>⏳ Loading</b>: ao abrir o app ou ao tocar em "Tentar novamente"</summary>
+
+<img src="docs/estados/loading.png" width="280" alt="Lista no estado carregando">
+
+Aparece enquanto a chamada ao TVmaze não volta. É o valor inicial do `StateFlow`, então a tela nunca começa vazia.
+</details>
+
+<details>
+<summary><b>✅ Success</b>: a busca voltou com séries</summary>
+
+<img src="docs/estados/success.png" width="280" alt="Lista com as séries da busca postman">
+
+`Success(shows)` carrega a lista. A tela mostra os pôsteres; tocar num deles abre o detalhe.
+</details>
+
+<details>
+<summary><b>📭 Empty</b>: a busca deu certo, mas não achou nada</summary>
+
+<img src="docs/estados/empty.png" width="280" alt="Lista vazia">
+
+Separado de `Success` de propósito: uma lista vazia precisa de uma mensagem ("Nenhuma série encontrada"), não de uma tela em branco. Dá para ver buscando um nome que não existe.
+</details>
+
+<details>
+<summary><b>⚠️ Error</b>: sem internet ou servidor fora do ar</summary>
+
+<img src="docs/estados/error.png" width="280" alt="Lista com erro de conexão e botão Tentar novamente">
+
+`Error(kind)` diz o tipo do problema (`ErrorKind`: rede, limite de chamadas (HTTP 429), servidor ou desconhecido), e a função `ErrorStateMessage`, usada pela lista e pelo detalhe, escolhe a mensagem. O botão "Tentar novamente" chama `retry()`, que volta para `Loading`. Dá para ver com o celular em modo avião (é o teste manual 1).
+</details>
+
+Como é uma `sealed interface`, o `when` da tela é obrigado a tratar os 4 casos: esquecer o `Error` vira erro de compilação. O `ShowListViewModelTest` cobre os caminhos até `Success`, `Empty` e `Error`.
 
 ---
 
@@ -217,7 +308,6 @@ O mesmo campo serve à regra de "Parecidas com esta": duas séries no mesmo cana
 | **Material 3** | Bottom sheet e campo de texto | Só onde reimplementar seria arriscado (gestos e teclado). O resto segue o protótipo próprio. |
 | **JUnit 4 · MockK · coroutines-test** | Testes | Pedidos no case. MockK entende `suspend`; `runTest` controla o tempo das coroutines. |
 | **MockWebServer** | Servidor HTTP falso | Testa Retrofit + JSON de verdade sem internet. |
-| **Robolectric + compose-ui-test** | Teste de UI na JVM | Desenha a tela e clica nela sem emulador, então roda no CI. |
 
 Fontes: Bricolage Grotesque, Instrument Sans e JetBrains Mono (licença SIL OFL, em `docs/fonts-OFL.txt`).
 
@@ -228,18 +318,15 @@ Fontes: Bricolage Grotesque, Instrument Sans e JetBrains Mono (licença SIL OFL,
 ### Unitários (rodam no CI a cada push)
 `./gradlew testDebugUnitTest`
 
-| Arquivo | O que garante |
-|---|---|
-| `ShowListViewModelTest` | sucesso, vazio, erro de rede e de servidor, **Tentar novamente**, rotação não refaz a chamada, Top 10 e recomendados |
-| `ShowDetailViewModelTest` | carrega a série, resumo nulo, erro e retry, elenco/episódios, parecidas, IA e reviews |
-| `ShowRepositoryImplTest` | Retrofit + JSON real no MockWebServer: url chamada, parse, cache do detalhe, embed de elenco, erro 500 |
-| `ShowMapperTest` | imagem e resumo nulos, http → https, elenco, opções de streaming |
-| `HtmlSummaryTest` | tags removidas, negrito, parágrafos, entidades HTML, nulo |
-| `GetSimilarShowsUseCaseTest` | mesmo idioma, gêneros em comum, bônus do mesmo canal, desempate |
-| `RecommendShowsUseCaseTest` | pesos por gênero, sem repetir resultados, filtro de idioma |
-| `HeroSelectionTest` | escolha das séries do carrossel do topo |
-| `BackendRepositoriesTest` | corpo enviado à IA, veredito, 429 e 503, leitura das reviews |
-| `ShowListScreenTest` | **teste de UI**: o estado de erro mostra a mensagem e "Tentar novamente" chama o retry |
+São três arquivos, um por camada, cada um cobrindo um dos exemplos do enunciado:
+
+| Arquivo | Camada | O que garante |
+|---|---|---|
+| `ShowListViewModelTest` (4 testes) | presentation | o ViewModel termina em **sucesso**, **vazio** ou **erro de rede**, e ler o estado várias vezes não refaz a chamada (rotação). Usa MockK e coroutines-test |
+| `ShowMapperTest` (3 testes) | data | a **transformação dos dados da API**: os campos principais, imagem e resumo ausentes viram `null`, imagem http vira https. JUnit puro |
+| `ShowRepositoryImplTest` (3 testes) | data | Retrofit + JSON de verdade num servidor falso (MockWebServer): a url chamada e o parse, o detalhe vindo do cache sem nova chamada, e o erro 500 virando `HttpException` |
+
+Poucos testes de propósito: o enunciado pede pelo menos um, e cada um destes eu sei explicar linha por linha.
 
 O relatório HTML fica em `app/build/reports/tests/testDebugUnitTest/` e como artefato `test-report` em cada execução do Actions.
 
@@ -282,11 +369,27 @@ Funcionalidade: Detalhe da série
 | **Resultado esperado** | Detalhe completo; a rotação não mostra carregamento (o Logcat não registra nova chamada); o navegador abre a url; o voltar retorna à lista. |
 | **Resultado observado** | _(preencher após executar no aparelho)_ |
 
+**Teste manual 3: busca sem resultados (estado vazio)**
+```gherkin
+Funcionalidade: Busca sem resultados
+  Cenário: Buscar uma série que não existe
+    Dado que a lista de séries foi carregada
+    Quando eu toco em "Buscar série pelo nome"
+    E digito "xyzabc123" e confirmo a busca
+    Então vejo o carregamento
+    E depois vejo a tela de lista vazia com "Nenhuma série encontrada para “xyzabc123”"
+    E o app não fecha nem mostra erro
+```
+| | |
+|---|---|
+| **Resultado esperado** | A busca termina sem resultados e aparece o estado **Vazio**, com o termo buscado na mensagem, em vez de erro ou tela em branco. |
+| **Resultado observado** | _(preencher após executar no aparelho)_ |
+
 ---
 
 ## Organização do Git
 
-- **`main` só recebe código por Pull Request**, e só com o **CI verde**.
+- **`main` só recebe código por Pull Request**, e eu só faço o merge com o **CI verde** (regra combinada no projeto; não há proteção de branch configurada no GitHub).
 - **Uma branch por funcionalidade**, com prefixo do tipo: `chore/`, `feat/`, `test/`, `docs/`.
 - **Commits pequenos** em [Conventional Commits](https://www.conventionalcommits.org/), em português: `feat: adiciona ShowListViewModel com StateFlow`.
 - **Merge sem squash**: o histórico mostra cada passo, e o merge marca onde a funcionalidade entrou.
@@ -312,28 +415,46 @@ A pasta `backend/` tem branches próprias e não afeta o build do app (o CI do A
 
 ## Kanban
 
-O planejamento foi feito num quadro com etapas grandes, cada uma com passos e um critério de "pronto quando".
+O planejamento foi feito num quadro com as três colunas pedidas: **A fazer**, **Em andamento** e **Concluído**. Cada cartão é uma etapa grande com um critério de "pronto quando".
 
-| Etapa | Pronto quando | Status |
-|---|---|---|
-| Planejamento e estudo | escopo obrigatório separado dos diferenciais | ✅ |
-| Protótipo visual e arquitetura | visual e camadas definidos antes do código | ✅ |
-| Projeto e repositório | projeto compila com as bibliotecas do case | ✅ |
-| Camada de dados (TVmaze) | repositório devolve `List<Show>` | ✅ |
-| Injeção de dependência (Koin) | nenhuma classe cria as próprias dependências | ✅ |
-| ViewModels e estados | girar a tela não refaz a chamada | ✅ |
-| Activity, Fragments e navegação | lista → detalhe → voltar, girando no meio | ✅ |
-| Tela de lista | os 4 estados aparecem certos | ✅ |
-| Tela de detalhe | qualquer série abre, mesmo com dados faltando | ✅ |
-| Textos em `strings.xml` | nenhum texto fixo no código | ✅ |
-| Acessibilidade e acabamento | alvos de 48dp, descrições, modo escuro | ✅ |
-| Teste unitário e CI | testes rodando a cada push | ✅ |
-| Elenco e episódios (extra) | elenco com foto e contagem de episódios | ✅ |
-| Assistir no streaming (extra) | abre o app ou o navegador | ✅ |
-| IA e reviews (extra) | funciona com o backend e some sem ele | ✅ |
-| Testes manuais, README e vídeo | README explica o porquê de cada decisão | ✅ |
-| Revisão final e entrega | teste do zero em outra máquina | ⏳ |
-| Crashlytics (opcional) | ver abaixo | 📝 documentado |
+### A fazer
+
+| Cartão | Pronto quando |
+|---|---|
+| Crashlytics (opcional) | preparado e documentado em [Crashlytics](#crashlytics-preparado-não-ativado); falta ligar o Firebase |
+| IA personalizada | um formulário de gosto (gêneros que curto e que não curto, salvos no DataStore) vai junto no pedido, e a opinião da IA leva isso em conta |
+| IA lê as reviews | o backend coloca as reviews da série no prompt, e o rodapé da opinião passa a dizer em quantas ela se baseou |
+| Recomendações pelas reviews | a lista recomenda séries com base nas reviews dos usuários (as mais bem avaliadas e parecidas com as que você curtiu) |
+| Login com perfil de usuário | entrar com uma conta (ex.: Google) no lugar do id anônimo do aparelho; o backend passa a saber quem é quem |
+| Criar perfil | favoritas, gosto e reviews ficam na conta e aparecem iguais em qualquer aparelho |
+| Compartilhar série | botão no detalhe abre o compartilhar do Android com o nome e o link da série |
+
+### Em andamento
+
+| Cartão | Pronto quando |
+|---|---|
+| Revisão final e entrega | clone do zero, `./gradlew testDebugUnitTest assembleDebug` verde e os 2 testes manuais executados no aparelho |
+
+### Concluído
+
+| Cartão | Pronto quando |
+|---|---|
+| Planejamento e estudo | escopo obrigatório separado dos diferenciais |
+| Protótipo visual e arquitetura | visual e camadas definidos antes do código |
+| Projeto e repositório | projeto compila com as bibliotecas do case |
+| Camada de dados (TVmaze) | repositório devolve `List<Show>` |
+| Injeção de dependência (Koin) | nenhuma classe cria as próprias dependências |
+| ViewModels e estados | girar a tela não refaz a chamada |
+| Activity, Fragments e navegação | lista → detalhe → voltar, girando no meio |
+| Tela de lista | os 4 estados aparecem certos |
+| Tela de detalhe | qualquer série abre, mesmo com dados faltando |
+| Textos em `strings.xml` | nenhum texto fixo no código |
+| Acessibilidade e acabamento | alvos de 48dp, descrições, modo escuro |
+| Teste unitário e CI | testes rodando a cada push |
+| Elenco e episódios (extra) | elenco com foto e contagem de episódios |
+| Assistir no streaming (extra) | abre o app ou o navegador |
+| IA e reviews (extra) | funciona com o backend e some sem ele |
+| Testes manuais, README e vídeo | README explica o porquê de cada decisão; vídeo em `docs/video/` |
 
 ---
 
@@ -377,9 +498,11 @@ Não está ligado para não exigir um projeto Firebase de quem for rodar o case.
 
 - **Cache em memória, não banco local.** A lista já traz todos os dados de cada série, então o detalhe lê da memória. Se o Android matar o processo, o detalhe busca `shows/{id}` na API. Room seria peso a mais para um app sem modo offline.
 - **"Em alta" sem endpoint de "em alta".** O TVmaze não tem ranking. O Top 10 usa a agenda dos últimos 7 dias (`schedule` dos EUA e `schedule/web` dos streamings), ordenada pelo `weight`, que é a popularidade que o próprio TVmaze calcula, e depois pela nota.
+- **Abertura em um carregamento só.** A busca "postman" e o Top 10 saem em paralelo (`async`, como um `Promise.all`), e a tela aparece inteira de uma vez. Se o Top 10 passar de 6 s, a busca aparece sozinha e ele entra depois. O TVmaze aceita cerca de 20 chamadas a cada 10 s por IP, então o Top 10 roda no máximo 3 por vez e repete quando recebe HTTP 429.
+- **Favoritas embutidas.** As 5 séries do carrossel (Silo, Severance, Ted Lasso, Nocturne e Dark) ficam no código (`data/local/FavoritesSeed.kt`), no mesmo formato do DTO do TVmaze. Aparecem na hora, até offline, e não gastam o limite de chamadas.
 - **Recomendados.** Completam a busca até 20 séries, pelos gêneros que mais aparecem nos resultados e no mesmo idioma.
 - **Parecidas sem chamada de rede.** `GetSimilarShowsUseCase` escolhe entre séries já carregadas: mesmo idioma (não mistura Marvel com Dark), 2 gêneros em comum quando a série tem 2 ou mais, +3 pontos para o mesmo canal, desempate por popularidade e nota.
 - **Resumo HTML sem WebView.** `HtmlSummary` converte `<p>`, `<b>`, `<i>` e entidades em texto do Compose. Mais leve que uma WebView e segue a fonte e as cores do app.
-- **Material 3 só onde vale.** O visual segue um protótipo próprio (minimalista, laranja só como identidade). Bottom sheet e campo de texto usam Material 3 porque gestos e teclado são difíceis de acertar do zero.
+- **Material 3 só onde vale.** O visual segue um protótipo próprio (minimalista, com o azul do Agibank só como destaque). Bottom sheet e campo de texto usam Material 3 porque gestos e teclado são difíceis de acertar do zero.
 - **minSdk 24.** Cobre aparelhos antigos (testei num celular velho). Recursos novos, como abrir direto no app do streaming (Android 11), têm alternativa para versões anteriores.
 - **Versão no rodapé.** O hash do commit aparece no fim da lista, para saber exatamente qual código está rodando no aparelho.

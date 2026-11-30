@@ -75,7 +75,7 @@ import java.util.Locale
 private val Green @Composable get() = if (Series.colors.isDark) Color(0xFF7CC795) else Color(0xFF2F7D4A)
 
 @Composable
-fun InsightSection(state: InsightUiState, reviewCount: Int, onAsk: () -> Unit) {
+fun InsightSection(state: InsightUiState, onAsk: () -> Unit) {
     if (state is InsightUiState.Hidden) return
     AnimatedContent(
         targetState = state,
@@ -87,7 +87,7 @@ fun InsightSection(state: InsightUiState, reviewCount: Int, onAsk: () -> Unit) {
             InsightUiState.Idle, InsightUiState.Hidden -> AskAiButton(onAsk)
             InsightUiState.Loading -> InsightCard { ShimmerBars() }
             is InsightUiState.Ready -> InsightCard {
-                InsightResult(s.insight, reviewCount)
+                InsightResult(s.insight)
             }
             is InsightUiState.Error -> InsightCard {
                 Text(
@@ -192,7 +192,7 @@ private fun ShimmerBars() {
 }
 
 @Composable
-private fun InsightResult(insight: Insight, reviewCount: Int) {
+private fun InsightResult(insight: Insight) {
     val c = Series.colors
     insight.verdict?.let { VerdictPill(it) }
     // Efeito "digitando": revela o texto aos poucos. rememberSaveable lembra que já terminou,
@@ -211,7 +211,7 @@ private fun InsightResult(insight: Insight, reviewCount: Int) {
         modifier = Modifier.clearAndSetSemantics { contentDescription = insight.text },
     )
     Text(
-        stringResource(R.string.ai_footer, reviewCount),
+        stringResource(R.string.ai_footer),
         style = Series.type.mono.copy(fontSize = 11.sp, color = c.muted),
     )
 }

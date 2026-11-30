@@ -69,7 +69,6 @@ import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.felipe.tvshows.R
-import com.felipe.tvshows.domain.model.ErrorKind
 import com.felipe.tvshows.domain.model.Show
 import com.felipe.tvshows.domain.model.StreamingOption
 import com.felipe.tvshows.presentation.components.ArrowDir
@@ -80,7 +79,7 @@ import com.felipe.tvshows.presentation.components.PillStyle
 import com.felipe.tvshows.presentation.components.RevealText
 import com.felipe.tvshows.presentation.components.SeriesEasing
 import com.felipe.tvshows.presentation.components.ShowPoster
-import com.felipe.tvshows.presentation.components.StateMessage
+import com.felipe.tvshows.presentation.components.ErrorStateMessage
 import com.felipe.tvshows.presentation.components.rise
 import com.felipe.tvshows.presentation.theme.Series
 import com.felipe.tvshows.util.HtmlSummary
@@ -115,19 +114,10 @@ fun ShowDetailRoute(
             HairlineProgress(active = true)
         }
         is ShowDetailUiState.Error -> Box(Modifier.fillMaxSize().background(Series.colors.sheet).statusBarsPadding()) {
-            StateMessage(
-                tag = stringResource(
-                    when (s.kind) {
-                        ErrorKind.NETWORK -> R.string.state_error_tag_network
-                        ErrorKind.SERVER -> R.string.state_error_tag_server
-                        ErrorKind.UNKNOWN -> R.string.state_error_tag_unknown
-                    },
-                ),
+            ErrorStateMessage(
+                kind = s.kind,
                 title = stringResource(R.string.detail_error_title),
-                body = stringResource(R.string.state_error_body_network),
-                actionText = stringResource(R.string.state_retry),
-                onAction = viewModel::retry,
-                isError = true,
+                onRetry = viewModel::retry,
             )
             CircleIconButton(ArrowDir.Back, stringResource(R.string.detail_back), actions.onBack, Modifier.padding(6.dp), visibleSize = 44)
         }
@@ -137,8 +127,7 @@ fun ShowDetailRoute(
             startBounds = startBounds,
             actions = actions,
             extras = {
-                val reviewCount = (reviews as? ReviewsUiState.Ready)?.summary?.count ?: 0
-                InsightSection(insight, reviewCount, onAsk = { viewModel.askInsight(language) })
+                InsightSection(insight, onAsk = { viewModel.askInsight(language) })
             },
             belowSummary = {
                 CastSection(extras)

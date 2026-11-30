@@ -54,7 +54,7 @@ class ShowDetailFragment : Fragment() {
                             onOpenStreaming = ::openStreaming,
                             isAppInstalled = ::isAppInstalled,
                             // Parecidas: abre outro detalhe por cima (o voltar retorna a este).
-                            onOpenShow = { id -> (requireActivity() as Navigator).openShowDetail(id, null) },
+                            onOpenShow = { id -> (activity as? Navigator)?.openShowDetail(id, null) },
                         ),
                     )
                 }

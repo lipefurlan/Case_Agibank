@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="sheet">#FFFFFFFF</color>
-    <color name="accent">#FFD4622A</color>
+    <color name="accent">#FF1E5BD8</color>
     <color name="ink">#FF14120F</color>
 </resources>
