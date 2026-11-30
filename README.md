@@ -498,6 +498,8 @@ Não está ligado para não exigir um projeto Firebase de quem for rodar o case.
 
 - **Cache em memória, não banco local.** A lista já traz todos os dados de cada série, então o detalhe lê da memória. Se o Android matar o processo, o detalhe busca `shows/{id}` na API. Room seria peso a mais para um app sem modo offline.
 - **"Em alta" sem endpoint de "em alta".** O TVmaze não tem ranking. O Top 10 usa a agenda dos últimos 7 dias (`schedule` dos EUA e `schedule/web` dos streamings), ordenada pelo `weight`, que é a popularidade que o próprio TVmaze calcula, e depois pela nota.
+- **Abertura em um carregamento só.** A busca "postman" e o Top 10 saem em paralelo (`async`, como um `Promise.all`), e a tela aparece inteira de uma vez. Se o Top 10 passar de 6 s, a busca aparece sozinha e ele entra depois. O TVmaze aceita cerca de 20 chamadas a cada 10 s por IP, então o Top 10 roda no máximo 3 por vez e repete quando recebe HTTP 429.
+- **Favoritas embutidas.** As 5 séries do carrossel (Silo, Severance, Ted Lasso, Nocturne e Dark) ficam no código (`data/local/FavoritesSeed.kt`), no mesmo formato do DTO do TVmaze. Aparecem na hora, até offline, e não gastam o limite de chamadas.
 - **Recomendados.** Completam a busca até 20 séries, pelos gêneros que mais aparecem nos resultados e no mesmo idioma.
 - **Parecidas sem chamada de rede.** `GetSimilarShowsUseCase` escolhe entre séries já carregadas: mesmo idioma (não mistura Marvel com Dark), 2 gêneros em comum quando a série tem 2 ou mais, +3 pontos para o mesmo canal, desempate por popularidade e nota.
 - **Resumo HTML sem WebView.** `HtmlSummary` converte `<p>`, `<b>`, `<i>` e entidades em texto do Compose. Mais leve que uma WebView e segue a fonte e as cores do app.

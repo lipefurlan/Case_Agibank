@@ -11,6 +11,8 @@ import com.felipe.tvshows.testutil.show
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -41,8 +43,8 @@ class ShowListViewModelTest {
 
     @Before
     fun setUp() {
-        // O leque de favoritas (easter egg) é um fluxo à parte; por padrão volta vazio.
-        coEvery { repository.getFavorites(any()) } returns emptyList()
+        // As favoritas (easter egg, embutidas no app) são um fluxo à parte; aqui voltam vazias.
+        coEvery { repository.getFavorites() } returns emptyList()
         // A agenda da semana (Top 10 e recomendados) também é à parte; por padrão vazia.
         coEvery { repository.getAiringThisWeek() } returns emptyList()
     }
@@ -91,18 +93,29 @@ class ShowListViewModelTest {
     }
 
     @Test
-    fun `carrossel e Top 10 so carregam depois do sucesso da busca`() = runTest {
-        coEvery { repository.searchShows(any()) } throws IOException("sem rede")
-
-        viewModel()
-        coVerify(exactly = 0) { repository.getFavorites(any()) }
-        coVerify(exactly = 0) { repository.getAiringThisWeek() }
-
+    fun `abertura espera o Top 10 e mostra tudo de uma vez`() = runTest {
         coEvery { repository.searchShows(any()) } returns listOf(show())
-        val viewModel = viewModel()
-        viewModel.retry() // um segundo sucesso não repete os extras
+        coEvery { repository.getAiringThisWeek() } coAnswers { delay(1_000); listOf(show(2, "Silo")) }
 
-        coVerify(exactly = 1) { repository.getFavorites(any()) }
-        coVerify(exactly = 1) { repository.getAiringThisWeek() }
+        val viewModel = viewModel()
+        // A busca já voltou, mas a tela segura o Loading até o Top 10 chegar.
+        assertEquals(ShowListUiState.Loading, viewModel.uiState.value)
+
+        advanceTimeBy(1_001)
+        assertEquals(ShowListUiState.Success(listOf(show())), viewModel.uiState.value)
+        assertEquals(listOf("Silo"), viewModel.trending.value.map { it.name })
+    }
+
+    @Test
+    fun `Top 10 lento nao prende a tela`() = runTest {
+        coEvery { repository.searchShows(any()) } returns listOf(show())
+        coEvery { repository.getAiringThisWeek() } coAnswers { delay(60_000); listOf(show(2, "Silo")) }
+
+        val viewModel = viewModel()
+        advanceTimeBy(ShowListViewModel.EXTRAS_WAIT_MS + 1)
+
+        // Passou do limite: a busca aparece sozinha e o Top 10 entra quando chegar.
+        assertEquals(ShowListUiState.Success(listOf(show())), viewModel.uiState.value)
+        assertEquals(emptyList<String>(), viewModel.trending.value.map { it.name })
     }
 }

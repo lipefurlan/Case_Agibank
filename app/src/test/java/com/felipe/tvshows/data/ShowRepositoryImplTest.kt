@@ -25,11 +25,12 @@ class ShowRepositoryImplTest {
 
     private lateinit var server: MockWebServer
     private lateinit var repository: ShowRepositoryImpl
+    private lateinit var api: TvMazeApi
 
     @Before
     fun setUp() {
         server = MockWebServer().apply { start() }
-        val api = Retrofit.Builder()
+        api = Retrofit.Builder()
             .baseUrl(server.url("/"))
             .addConverterFactory(Json { ignoreUnknownKeys = true }.asConverterFactory("application/json".toMediaType()))
             .build()
@@ -71,23 +72,27 @@ class ShowRepositoryImplTest {
     }
 
     @Test
-    fun `HTTP 429 nas favoritas espera e tenta de novo`() = runTest {
+    fun `HTTP 429 na agenda espera e tenta de novo`() = runTest {
+        // 1 dia = 2 chamadas (TV e streaming). A primeira que chegar leva 429 e é repetida.
+        val oneDay = ShowRepositoryImpl(api, Dispatchers.IO, daysBack = 1, rateLimitBackoffMs = 1)
         server.enqueue(MockResponse().setResponseCode(429))
-        server.enqueue(MockResponse().setBody(SINGLE_JSON))
+        server.enqueue(MockResponse().setBody("[]"))
+        server.enqueue(MockResponse().setBody("[]"))
 
-        val shows = repository.getFavorites(listOf("Silo"))
+        oneDay.getAiringThisWeek()
 
-        assertEquals(listOf("Silo"), shows.map { it.name })
-        assertEquals(2, server.requestCount)
+        assertEquals(3, server.requestCount)
+    }
+
+    @Test
+    fun `favoritas vem embutidas, sem chamada de rede`() = runTest {
+        val shows = repository.getFavorites()
+
+        assertEquals(listOf("Silo", "Severance", "Ted Lasso", "Nocturne", "Dark"), shows.map { it.name })
+        assertEquals(0, server.requestCount)
     }
 
     private companion object {
-        val SINGLE_JSON = """
-            {"id":44778,"name":"Silo","url":"https://www.tvmaze.com/shows/44778/silo",
-             "summary":"<p>Silo.</p>","image":{"medium":"https://img/s.jpg"},"genres":["Drama"]}
-        """.trimIndent()
-
-
         val SEARCH_JSON = """
             [
               {"score":0.9,"show":{"id":9551,"name":"Postman Pat","url":"https://www.tvmaze.com/shows/9551/postman-pat",

@@ -21,11 +21,8 @@ interface ShowRepository {
      */
     suspend fun getAiringThisWeek(): List<Show>
 
-    /**
-     * Séries favoritas do autor, buscadas pelo nome (easter egg do carrossel do topo).
-     * Nunca lança exceção: as que falharem simplesmente ficam de fora.
-     */
-    suspend fun getFavorites(names: List<String>): List<Show>
+    /** Séries favoritas do autor (easter egg do carrossel do topo). Vêm embutidas no app, sem rede. */
+    suspend fun getFavorites(): List<Show>
 
     /** Devolve uma série pelo id: primeiro da memória, senão da API. */
     suspend fun getShow(id: Int): Show

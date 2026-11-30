@@ -1,5 +1,6 @@
 package com.felipe.tvshows.data.repository
 
+import com.felipe.tvshows.data.local.FAVORITES_SEED
 import com.felipe.tvshows.data.mapper.toDomain
 import com.felipe.tvshows.data.mapper.toExtras
 import com.felipe.tvshows.data.remote.TvMazeApi
@@ -78,15 +79,11 @@ class ShowRepositoryImpl(
         }
     }
 
-    override suspend fun getFavorites(names: List<String>): List<Show> = withContext(ioDispatcher) {
-        // async = dispara as buscas em paralelo; awaitAll espera todas (como Promise.all).
-        val shows = coroutineScope {
-            names.map { name ->
-                async { runCatching { retryOnRateLimit { api.singleSearch(name) }.toDomain() }.getOrNull() }
-            }.awaitAll()
-        }.filterNotNull().distinctBy { it.id }
-        mutex.withLock { shows.forEach { cache[it.id] = it } }
-        shows
+    override suspend fun getFavorites(): List<Show> {
+        // Embutidas no app (FavoritesSeed): nenhuma chamada de rede, aparecem na hora e offline.
+        val shows = FAVORITES_SEED.map { it.toDomain() }
+        mutex.withLock { shows.forEach { cache[it.id] = it } } // o detalhe abre direto da memória
+        return shows
     }
 
     override suspend fun getShow(id: Int): Show {
@@ -106,7 +103,7 @@ class ShowRepositoryImpl(
     override suspend fun cachedShows(): List<Show> = mutex.withLock { cache.values.toList() }
 
     /**
-     * Extras (carrossel e Top 10) fazem várias chamadas seguidas. Se o TVmaze responder 429
+     * O Top 10 faz várias chamadas seguidas. Se o TVmaze responder 429
      * (muitas chamadas em 10 s), espera um pouco e tenta de novo, até 2 vezes. Outros erros sobem direto.
      */
     private suspend fun <T> retryOnRateLimit(block: suspend () -> T): T {
