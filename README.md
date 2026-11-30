@@ -369,6 +369,22 @@ Funcionalidade: Detalhe da série
 | **Resultado esperado** | Detalhe completo; a rotação não mostra carregamento (o Logcat não registra nova chamada); o navegador abre a url; o voltar retorna à lista. |
 | **Resultado observado** | _(preencher após executar no aparelho)_ |
 
+**Teste manual 3: busca sem resultados (estado vazio)**
+```gherkin
+Funcionalidade: Busca sem resultados
+  Cenário: Buscar uma série que não existe
+    Dado que a lista de séries foi carregada
+    Quando eu toco em "Buscar série pelo nome"
+    E digito "xyzabc123" e confirmo a busca
+    Então vejo o carregamento
+    E depois vejo a tela de lista vazia com "Nenhuma série encontrada para “xyzabc123”"
+    E o app não fecha nem mostra erro
+```
+| | |
+|---|---|
+| **Resultado esperado** | A busca termina sem resultados e aparece o estado **Vazio**, com o termo buscado na mensagem, em vez de erro ou tela em branco. |
+| **Resultado observado** | _(preencher após executar no aparelho)_ |
+
 ---
 
 ## Organização do Git
