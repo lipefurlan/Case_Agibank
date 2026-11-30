@@ -13,6 +13,7 @@ import com.felipe.tvshows.domain.usecase.GetSimilarShowsUseCase
 import com.felipe.tvshows.util.HtmlSummary
 import com.felipe.tvshows.util.toErrorKind
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -59,10 +60,16 @@ class ShowDetailViewModel(
         if (reviewRepository.isEnabled) loadReviews()
     }
 
-    fun retry() = loadShow()
+    private var loadJob: Job? = null
+
+    /** Toques repetidos em "Tentar novamente" não disparam uma segunda carga enquanto a primeira roda. */
+    fun retry() {
+        if (loadJob?.isActive == true) return
+        loadShow()
+    }
 
     private fun loadShow() {
-        viewModelScope.launch {
+        loadJob = viewModelScope.launch {
             _uiState.value = ShowDetailUiState.Loading
             _uiState.value = try {
                 val show = getShow(showId)
