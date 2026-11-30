@@ -71,7 +71,9 @@ Funciona a partir do Android 7.0 (API 24).
 ./gradlew installDebug        # instala no aparelho/emulador conectado
 ```
 
-**Não precisa configurar nada.** A parte obrigatória fala direto com o TVmaze. A IA já aponta para o backend publicado (`https://caseagibank-production.up.railway.app/`); para desligar ou trocar, veja [Extras](#extras-ia-e-reviews).
+**Não precisa configurar nada.** Tudo que o case pede (lista, detalhe, "Mais informações", estados de carregando, erro e vazio) fala **direto com o TVmaze** e funciona sem nenhum servidor nosso.
+
+> **O backend é opcional.** Ele só atende os extras de IA ("Vale a pena assistir?") e reviews. Por padrão o app aponta para o backend publicado (`https://caseagibank-production.up.railway.app/`); se ele estiver fora do ar, só esses dois blocos mostram erro e o resto do app segue igual. Para desligar ou trocar, veja [Extras](#extras-ia-e-reviews).
 
 ---
 
@@ -371,7 +373,7 @@ Funcionalidade: Detalhe da série
 
 ## Organização do Git
 
-- **`main` só recebe código por Pull Request**, e só com o **CI verde**.
+- **`main` só recebe código por Pull Request**, e eu só faço o merge com o **CI verde** (regra combinada no projeto; não há proteção de branch configurada no GitHub).
 - **Uma branch por funcionalidade**, com prefixo do tipo: `chore/`, `feat/`, `test/`, `docs/`.
 - **Commits pequenos** em [Conventional Commits](https://www.conventionalcommits.org/), em português: `feat: adiciona ShowListViewModel com StateFlow`.
 - **Merge sem squash**: o histórico mostra cada passo, e o merge marca onde a funcionalidade entrou.
@@ -397,34 +399,46 @@ A pasta `backend/` tem branches próprias e não afeta o build do app (o CI do A
 
 ## Kanban
 
-O planejamento foi feito num quadro com etapas grandes, cada uma com passos e um critério de "pronto quando".
+O planejamento foi feito num quadro com as três colunas pedidas: **A fazer**, **Em andamento** e **Concluído**. Cada cartão é uma etapa grande com um critério de "pronto quando".
 
-| Etapa | Pronto quando | Status |
-|---|---|---|
-| Planejamento e estudo | escopo obrigatório separado dos diferenciais | ✅ |
-| Protótipo visual e arquitetura | visual e camadas definidos antes do código | ✅ |
-| Projeto e repositório | projeto compila com as bibliotecas do case | ✅ |
-| Camada de dados (TVmaze) | repositório devolve `List<Show>` | ✅ |
-| Injeção de dependência (Koin) | nenhuma classe cria as próprias dependências | ✅ |
-| ViewModels e estados | girar a tela não refaz a chamada | ✅ |
-| Activity, Fragments e navegação | lista → detalhe → voltar, girando no meio | ✅ |
-| Tela de lista | os 4 estados aparecem certos | ✅ |
-| Tela de detalhe | qualquer série abre, mesmo com dados faltando | ✅ |
-| Textos em `strings.xml` | nenhum texto fixo no código | ✅ |
-| Acessibilidade e acabamento | alvos de 48dp, descrições, modo escuro | ✅ |
-| Teste unitário e CI | testes rodando a cada push | ✅ |
-| Elenco e episódios (extra) | elenco com foto e contagem de episódios | ✅ |
-| Assistir no streaming (extra) | abre o app ou o navegador | ✅ |
-| IA e reviews (extra) | funciona com o backend e some sem ele | ✅ |
-| Testes manuais, README e vídeo | README explica o porquê de cada decisão; vídeo em `docs/video/` | ✅ |
-| Revisão final e entrega | teste do zero em outra máquina | ⏳ |
-| Crashlytics (opcional) | ver abaixo | 📝 documentado |
-| IA personalizada (próximo passo) | um formulário de gosto (gêneros que curto e que não curto, salvos no DataStore) vai junto no pedido, e a opinião da IA leva isso em conta | 📋 a fazer |
-| IA lê as reviews (próximo passo) | o backend coloca as reviews da série no prompt, e o rodapé da opinião passa a dizer em quantas ela se baseou | 📋 a fazer |
-| Recomendações pelas reviews (próximo passo) | a lista recomenda séries com base nas reviews dos usuários (as mais bem avaliadas e parecidas com as que você curtiu) | 📋 a fazer |
-| Login com perfil de usuário (próximo passo) | entrar com uma conta (ex.: Google) no lugar do id anônimo do aparelho; o backend passa a saber quem é quem | 📋 a fazer |
-| Criar perfil (próximo passo) | favoritas, gosto e reviews ficam na conta e aparecem iguais em qualquer aparelho | 📋 a fazer |
-| Compartilhar série (próximo passo) | botão no detalhe abre o compartilhar do Android com o nome e o link da série | 📋 a fazer |
+### A fazer
+
+| Cartão | Pronto quando |
+|---|---|
+| Crashlytics (opcional) | preparado e documentado em [Crashlytics](#crashlytics-preparado-não-ativado); falta ligar o Firebase |
+| IA personalizada | um formulário de gosto (gêneros que curto e que não curto, salvos no DataStore) vai junto no pedido, e a opinião da IA leva isso em conta |
+| IA lê as reviews | o backend coloca as reviews da série no prompt, e o rodapé da opinião passa a dizer em quantas ela se baseou |
+| Recomendações pelas reviews | a lista recomenda séries com base nas reviews dos usuários (as mais bem avaliadas e parecidas com as que você curtiu) |
+| Login com perfil de usuário | entrar com uma conta (ex.: Google) no lugar do id anônimo do aparelho; o backend passa a saber quem é quem |
+| Criar perfil | favoritas, gosto e reviews ficam na conta e aparecem iguais em qualquer aparelho |
+| Compartilhar série | botão no detalhe abre o compartilhar do Android com o nome e o link da série |
+
+### Em andamento
+
+| Cartão | Pronto quando |
+|---|---|
+| Revisão final e entrega | clone do zero, `./gradlew testDebugUnitTest assembleDebug` verde e os 2 testes manuais executados no aparelho |
+
+### Concluído
+
+| Cartão | Pronto quando |
+|---|---|
+| Planejamento e estudo | escopo obrigatório separado dos diferenciais |
+| Protótipo visual e arquitetura | visual e camadas definidos antes do código |
+| Projeto e repositório | projeto compila com as bibliotecas do case |
+| Camada de dados (TVmaze) | repositório devolve `List<Show>` |
+| Injeção de dependência (Koin) | nenhuma classe cria as próprias dependências |
+| ViewModels e estados | girar a tela não refaz a chamada |
+| Activity, Fragments e navegação | lista → detalhe → voltar, girando no meio |
+| Tela de lista | os 4 estados aparecem certos |
+| Tela de detalhe | qualquer série abre, mesmo com dados faltando |
+| Textos em `strings.xml` | nenhum texto fixo no código |
+| Acessibilidade e acabamento | alvos de 48dp, descrições, modo escuro |
+| Teste unitário e CI | testes rodando a cada push |
+| Elenco e episódios (extra) | elenco com foto e contagem de episódios |
+| Assistir no streaming (extra) | abre o app ou o navegador |
+| IA e reviews (extra) | funciona com o backend e some sem ele |
+| Testes manuais, README e vídeo | README explica o porquê de cada decisão; vídeo em `docs/video/` |
 
 ---
 
