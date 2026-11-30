@@ -6,7 +6,7 @@ e mostra o detalhe de cada uma. Case técnico de Felipe Furlan para a vaga de De
 
 <a href="docs/video/arquitetura.mp4"><img src="docs/video/capa.jpg" width="720" alt="Vídeo da arquitetura: clique para assistir"></a>
 
-**Sobre mim.** Sou Felipe Furlan, estudante de Engenharia de Computação na Facamp e estagiário na Motorola. Este case foi meu mergulho no Android moderno. As 5 séries do carrossel no topo da lista (Silo, Severance, Ted Lasso, Nocturne e Dark) são as minhas favoritas: um jeito de deixar um pouco de mim no app.
+**Sobre mim.** Sou Felipe Furlan, estudante de Engenharia de Computação na Facamp e estagiário na Motorola. As 5 séries do carrossel no topo da lista (Silo, Severance, Ted Lasso, Nocturne e Dark) são as minhas favoritas: um jeito de deixar um pouco de mim no app.
 
 | Pasta | O que é |
 | --- | --- |
