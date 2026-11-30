@@ -423,7 +423,6 @@ O planejamento foi feito num quadro com as três colunas pedidas: **A fazer**, *
 
 | Cartão | Pronto quando |
 |---|---|
-| Crashlytics (opcional) | preparado e documentado em [Crashlytics](#crashlytics-preparado-não-ativado); falta ligar o Firebase |
 | IA personalizada | um formulário de gosto (gêneros que curto e que não curto, salvos no DataStore) vai junto no pedido, e a opinião da IA leva isso em conta |
 | IA lê as reviews | o backend coloca as reviews da série no prompt, e o rodapé da opinião passa a dizer em quantas ela se baseou |
 | Recomendações pelas reviews | a lista recomenda séries com base nas reviews dos usuários (as mais bem avaliadas e parecidas com as que você curtiu) |
@@ -487,12 +486,6 @@ backendUrl=                                    # vazio: esconde IA e reviews
 O `network_security_config.xml` libera http **apenas** para `10.0.2.2` e `localhost`; todo o resto exige https.
 
 Por que Spring Boot + Kotlin no backend: é o Spring que eu já uso no dia a dia, e Kotlin deixa a mesma linguagem do app ao servidor. Detalhes, contrato da API e deploy em [backend/README.md](backend/README.md).
-
-### Crashlytics (preparado, não ativado)
-Não está ligado para não exigir um projeto Firebase de quem for rodar o case. Para ativar:
-1. Criar o projeto no Firebase e baixar o `google-services.json` para `app/`.
-2. Adicionar os plugins `com.google.gms.google-services` e `com.google.firebase.crashlytics` e a dependência `firebase-crashlytics` (via `firebase-bom`).
-3. Opcional: registrar exceções não fatais no `ErrorMapping` com `Firebase.crashlytics.recordException(e)`.
 
 ---
 
