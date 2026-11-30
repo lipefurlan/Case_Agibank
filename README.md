@@ -6,7 +6,7 @@ e mostra o detalhe de cada uma. Case técnico de Felipe Furlan para a vaga de De
 
 <a href="docs/video/arquitetura.mp4"><img src="docs/video/capa.jpg" width="720" alt="Vídeo da arquitetura: clique para assistir"></a>
 
-> 🎬 **Vídeo da arquitetura** (2 min, em português, com narração; clique na imagem para assistir): camadas, MVVM e os 4 estados da tela, cache, Fragments, de onde vem o "Assistir em…", a IA com backend e os testes.
+> 🎬 **Vídeo da arquitetura** (2 min, em português, com narração; clique na imagem para assistir): camadas, MVVM e os 4 estados da tela, cache, Fragments, de onde vem o "Assistir em…", a IA com backend, os testes e trechos dos testes manuais gravados no celular.
 
 | Pasta | O que é |
 | --- | --- |
