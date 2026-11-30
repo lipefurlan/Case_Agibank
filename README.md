@@ -12,7 +12,7 @@ e mostra o detalhe de cada uma. Case técnico de Felipe Furlan para a vaga de De
 | --- | --- |
 | `app/` | O aplicativo. Fala **direto com o TVmaze** para tudo que o case pede. Funciona sozinho, sem servidor nosso. |
 | `backend/` | Extra opcional: API em Spring Boot + Kotlin no Railway que guarda a chave da IA (Claude) e as reviews anônimas no Postgres. Veja [backend/README.md](backend/README.md). |
-| `docs/` | Testes manuais em Gherkin e licença das fontes. |
+| `docs/` | Vídeo da arquitetura (`video/`), diagrama (`arquitetura.png`), prints das telas e dos estados (`telas/`, `estados/`), prints dos testes manuais no Galaxy S8 (`testes/`), testes manuais em Gherkin e licença das fontes. |
 
 O app foi desenhado em volta de uma ideia: **cada decisão precisa ter um motivo que eu consiga explicar**.
 
@@ -322,9 +322,9 @@ São três arquivos, um por camada, cada um cobrindo um dos exemplos do enunciad
 
 | Arquivo | Camada | O que garante |
 |---|---|---|
-| `ShowListViewModelTest` (4 testes) | presentation | o ViewModel termina em **sucesso**, **vazio** ou **erro de rede**, e ler o estado várias vezes não refaz a chamada (rotação). Usa MockK e coroutines-test |
+| `ShowListViewModelTest` (7 testes) | presentation | o ViewModel termina em **sucesso**, **vazio**, **erro de rede** ou **limite de chamadas (HTTP 429)**; ler o estado várias vezes não refaz a chamada (rotação); a abertura espera o Top 10 para mostrar tudo de uma vez, mas um Top 10 lento não prende a tela. Usa MockK e coroutines-test |
 | `ShowMapperTest` (3 testes) | data | a **transformação dos dados da API**: os campos principais, imagem e resumo ausentes viram `null`, imagem http vira https. JUnit puro |
-| `ShowRepositoryImplTest` (3 testes) | data | Retrofit + JSON de verdade num servidor falso (MockWebServer): a url chamada e o parse, o detalhe vindo do cache sem nova chamada, e o erro 500 virando `HttpException` |
+| `ShowRepositoryImplTest` (5 testes) | data | Retrofit + JSON de verdade num servidor falso (MockWebServer): a url chamada e o parse, o detalhe vindo do cache sem nova chamada, o erro 500 virando `HttpException`, o HTTP 429 na agenda com nova tentativa, e as favoritas embutidas sem chamada de rede |
 
 Poucos testes de propósito: o enunciado pede pelo menos um, e cada um destes eu sei explicar linha por linha.
 
@@ -435,7 +435,7 @@ O planejamento foi feito num quadro com as três colunas pedidas: **A fazer**, *
 
 | Cartão | Pronto quando |
 |---|---|
-| Revisão final e entrega | clone do zero, `./gradlew testDebugUnitTest assembleDebug` verde e os 2 testes manuais executados no aparelho |
+| Revisão final e entrega | clone do zero, `./gradlew testDebugUnitTest assembleDebug` verde e os 3 testes manuais executados no aparelho (feitos, com prints); falta só deixar o repositório público |
 
 ### Concluído
 
@@ -500,7 +500,7 @@ Não está ligado para não exigir um projeto Firebase de quem for rodar o case.
 
 - **Cache em memória, não banco local.** A lista já traz todos os dados de cada série, então o detalhe lê da memória. Se o Android matar o processo, o detalhe busca `shows/{id}` na API. Room seria peso a mais para um app sem modo offline.
 - **"Em alta" sem endpoint de "em alta".** O TVmaze não tem ranking. O Top 10 usa a agenda dos últimos 7 dias (`schedule` dos EUA e `schedule/web` dos streamings), ordenada pelo `weight`, que é a popularidade que o próprio TVmaze calcula, e depois pela nota.
-- **Abertura em um carregamento só.** A busca "postman" e o Top 10 saem em paralelo (`async`, como um `Promise.all`), e a tela aparece inteira de uma vez. Se o Top 10 passar de 6 s, a busca aparece sozinha e ele entra depois. O TVmaze aceita cerca de 20 chamadas a cada 10 s por IP, então o Top 10 roda no máximo 3 por vez e repete quando recebe HTTP 429.
+- **Abertura em um carregamento só.** A busca "postman" e o Top 10 saem em paralelo (`async`, como um `Promise.all`), e a tela aparece inteira de uma vez. Se o Top 10 passar de 2 s, a busca aparece sozinha e ele entra depois. O TVmaze aceita cerca de 20 chamadas a cada 10 s por IP, então o Top 10 roda no máximo 3 por vez e repete quando recebe HTTP 429.
 - **Favoritas embutidas.** As 5 séries do carrossel (Silo, Severance, Ted Lasso, Nocturne e Dark) ficam no código (`data/local/FavoritesSeed.kt`), no mesmo formato do DTO do TVmaze. Aparecem na hora, até offline, e não gastam o limite de chamadas.
 - **Recomendados.** Completam a busca até 20 séries, pelos gêneros que mais aparecem nos resultados e no mesmo idioma.
 - **Parecidas sem chamada de rede.** `GetSimilarShowsUseCase` escolhe entre séries já carregadas: mesmo idioma (não mistura Marvel com Dark), 2 gêneros em comum quando a série tem 2 ou mais, +3 pontos para o mesmo canal, desempate por popularidade e nota.
