@@ -173,6 +173,6 @@ class ShowListViewModel(
         const val DEFAULT_QUERY = "postman"
         const val SEARCH_DEBOUNCE_MS = 400L
         const val TRENDING_SIZE = 10
-        const val EXTRAS_WAIT_MS = 6_000L
+        const val EXTRAS_WAIT_MS = 2_000L
     }
 }
