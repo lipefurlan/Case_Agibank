@@ -348,7 +348,9 @@ Funcionalidade: Lista de séries sem internet
 | | |
 |---|---|
 | **Resultado esperado** | Mensagem de erro com o botão; depois de tocar, a lista aparece sem reabrir o app. |
-| **Resultado observado** | _(preencher após executar no aparelho)_ |
+| **Resultado observado** | ✅ Galaxy S8, 29/11. Em modo avião o app abriu com "Sem conexão", "Não foi possível carregar as séries" e o botão "Tentar novamente". Tocar ainda sem internet manteve o erro, sem travar. Depois de desligar o modo avião, um toque mostrou o carregamento e a lista com as séries de "postman", sem reabrir o app. |
+
+<img src="docs/testes/teste-1-sem-internet.jpg" width="220" alt="Erro sem internet"> <img src="docs/testes/teste-1-depois-de-tentar.jpg" width="220" alt="Lista depois de tentar novamente">
 
 **Teste manual 2: detalhe, rotação e voltar**
 ```gherkin
@@ -367,7 +369,9 @@ Funcionalidade: Detalhe da série
 | | |
 |---|---|
 | **Resultado esperado** | Detalhe completo; a rotação não mostra carregamento (o Logcat não registra nova chamada); o navegador abre a url; o voltar retorna à lista. |
-| **Resultado observado** | _(preencher após executar no aparelho)_ |
+| **Resultado observado** | ⚠️ Galaxy S8, 29/11, parcial. Girar a lista para paisagem manteve as séries, a busca e o Top 10 sem novo carregamento, e o detalhe de "Nocturne" abriu e rolou em paisagem com nome, imagem, sinopse e botões. Ainda falta gravar: girar já dentro do detalhe, tocar em "Mais informações" e usar o voltar do sistema. |
+
+<img src="docs/testes/teste-2-rotacao.jpg" width="220" alt="Lista em paisagem depois de girar">
 
 **Teste manual 3: busca sem resultados (estado vazio)**
 ```gherkin
@@ -375,7 +379,7 @@ Funcionalidade: Busca sem resultados
   Cenário: Buscar uma série que não existe
     Dado que a lista de séries foi carregada
     Quando eu toco em "Buscar série pelo nome"
-    E digito "xyzabc123" e confirmo a busca
+    E digito "xyzabc123" (a busca roda enquanto digito)
     Então vejo o carregamento
     E depois vejo a tela de lista vazia com "Nenhuma série encontrada para “xyzabc123”"
     E o app não fecha nem mostra erro
@@ -383,7 +387,9 @@ Funcionalidade: Busca sem resultados
 | | |
 |---|---|
 | **Resultado esperado** | A busca termina sem resultados e aparece o estado **Vazio**, com o termo buscado na mensagem, em vez de erro ou tela em branco. |
-| **Resultado observado** | _(preencher após executar no aparelho)_ |
+| **Resultado observado** | ✅ Galaxy S8, 29/11. Busquei "xr4hvgygg" (um termo que não existe, no lugar de "xyzabc123"). A busca roda enquanto digito, e apareceu "Lista vazia" com "Nenhuma série encontrada para “xr4hvgygg”" e o botão "Atualizar". Sem erro e sem fechar. |
+
+<img src="docs/testes/teste-3-lista-vazia.jpg" width="220" alt="Estado de lista vazia">
 
 ---
 

@@ -27,7 +27,7 @@ Funcionalidade: Busca sem resultados
   Cenário: Buscar uma série que não existe
     Dado que a lista de séries foi carregada
     Quando eu toco em "Buscar série pelo nome"
-    E digito "xyzabc123" e confirmo a busca
+    E digito "xyzabc123" (a busca roda enquanto digito)
     Então vejo o carregamento
     E depois vejo a tela de lista vazia com "Nenhuma série encontrada para “xyzabc123”"
     E o app não fecha nem mostra erro
