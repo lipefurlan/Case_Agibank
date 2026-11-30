@@ -1,0 +1,20 @@
+name: fav-data
+on:
+  push:
+    branches: [ "tmp/fav-data" ]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir out && cd out
+          for q in Silo Severance "Ted Lasso" Nocturne Dark; do
+            curl -sf "https://api.tvmaze.com/singlesearch/shows?q=$(echo $q | sed 's/ /%20/g')" > "$(echo $q | tr ' ' '_').json"; sleep 1
+          done
+          ls -la
+          git init -q && git checkout -q -b tmp/fav-data-out
+          git config user.name ci && git config user.email ci@example.com
+          git add . && git commit -qm data
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" tmp/fav-data-out
