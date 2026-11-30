@@ -35,7 +35,7 @@ class ShowRepositoryImplTest {
             .build()
             .create(TvMazeApi::class.java)
         // Dispatcher real de IO: aqui há uma chamada HTTP de verdade (para o servidor local).
-        repository = ShowRepositoryImpl(api, Dispatchers.IO)
+        repository = ShowRepositoryImpl(api, Dispatchers.IO, rateLimitBackoffMs = 1)
     }
 
     @After
@@ -70,7 +70,24 @@ class ShowRepositoryImplTest {
         repository.searchShows("postman")
     }
 
+    @Test
+    fun `HTTP 429 nas favoritas espera e tenta de novo`() = runTest {
+        server.enqueue(MockResponse().setResponseCode(429))
+        server.enqueue(MockResponse().setBody(SINGLE_JSON))
+
+        val shows = repository.getFavorites(listOf("Silo"))
+
+        assertEquals(listOf("Silo"), shows.map { it.name })
+        assertEquals(2, server.requestCount)
+    }
+
     private companion object {
+        val SINGLE_JSON = """
+            {"id":44778,"name":"Silo","url":"https://www.tvmaze.com/shows/44778/silo",
+             "summary":"<p>Silo.</p>","image":{"medium":"https://img/s.jpg"},"genres":["Drama"]}
+        """.trimIndent()
+
+
         val SEARCH_JSON = """
             [
               {"score":0.9,"show":{"id":9551,"name":"Postman Pat","url":"https://www.tvmaze.com/shows/9551/postman-pat",

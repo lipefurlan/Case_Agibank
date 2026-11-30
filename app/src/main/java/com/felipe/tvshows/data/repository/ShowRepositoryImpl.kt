@@ -11,11 +11,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import retrofit2.HttpException
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -32,6 +34,7 @@ class ShowRepositoryImpl(
     private val api: TvMazeApi,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val daysBack: Int = 7,
+    private val rateLimitBackoffMs: Long = 1_000,
 ) : ShowRepository {
 
     // Mutex = um "synchronized" para coroutines: protege o mapa de acessos simultâneos.
@@ -55,8 +58,8 @@ class ShowRepositoryImpl(
             val days = coroutineScope {
                 lastDays(daysBack).flatMap { date ->
                     listOf(
-                        async { gate.withPermit { runCatching { api.getSchedule(country = "US", date = date) } } },
-                        async { gate.withPermit { runCatching { api.getWebSchedule(date = date) } } },
+                        async { gate.withPermit { runCatching { retryOnRateLimit { api.getSchedule(country = "US", date = date) } } } },
+                        async { gate.withPermit { runCatching { retryOnRateLimit { api.getWebSchedule(date = date) } } } },
                     )
                 }.awaitAll()
             }
@@ -79,7 +82,7 @@ class ShowRepositoryImpl(
         // async = dispara as buscas em paralelo; awaitAll espera todas (como Promise.all).
         val shows = coroutineScope {
             names.map { name ->
-                async { runCatching { api.singleSearch(name).toDomain() }.getOrNull() }
+                async { runCatching { retryOnRateLimit { api.singleSearch(name) }.toDomain() }.getOrNull() }
             }.awaitAll()
         }.filterNotNull().distinctBy { it.id }
         mutex.withLock { shows.forEach { cache[it.id] = it } }
@@ -101,6 +104,27 @@ class ShowRepositoryImpl(
     }
 
     override suspend fun cachedShows(): List<Show> = mutex.withLock { cache.values.toList() }
+
+    /**
+     * Extras (carrossel e Top 10) fazem várias chamadas seguidas. Se o TVmaze responder 429
+     * (muitas chamadas em 10 s), espera um pouco e tenta de novo, até 2 vezes. Outros erros sobem direto.
+     */
+    private suspend fun <T> retryOnRateLimit(block: suspend () -> T): T {
+        repeat(MAX_RATE_LIMIT_RETRIES) { attempt ->
+            try {
+                return block()
+            } catch (e: HttpException) {
+                if (e.code() != HTTP_TOO_MANY_REQUESTS) throw e
+                delay(rateLimitBackoffMs * (attempt + 1))
+            }
+        }
+        return block()
+    }
+
+    private companion object {
+        const val HTTP_TOO_MANY_REQUESTS = 429
+        const val MAX_RATE_LIMIT_RETRIES = 2
+    }
 }
 
 /**

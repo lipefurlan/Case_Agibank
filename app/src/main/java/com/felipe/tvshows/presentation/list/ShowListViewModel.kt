@@ -81,9 +81,20 @@ class ShowListViewModel(
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     private var loadJob: Job? = null
+    private var extrasStarted = false
 
     init {
         load()
+    }
+
+    /**
+     * Carrossel e Top 10 só começam depois que a busca principal (a do case) deu certo.
+     * Assim a chamada obrigatória sai sozinha, e as ~20 chamadas dos extras não disputam
+     * o limite do TVmaze (cerca de 20 a cada 10 s por IP) com ela.
+     */
+    private fun loadExtrasOnce() {
+        if (extrasStarted) return
+        extrasStarted = true
         viewModelScope.launch {
             airingThisWeek.value = try {
                 getAiringThisWeek()
@@ -143,7 +154,12 @@ class ShowListViewModel(
         _uiState.value = ShowListUiState.Loading
         _uiState.value = try {
             val shows = searchShows(term)
-            if (shows.isEmpty()) ShowListUiState.Empty else ShowListUiState.Success(shows)
+            if (shows.isEmpty()) {
+                ShowListUiState.Empty
+            } else {
+                loadExtrasOnce()
+                ShowListUiState.Success(shows)
+            }
         } catch (e: CancellationException) {
             throw e // cancelamento não é erro: precisa subir para a coroutine parar de verdade
         } catch (e: Exception) {
