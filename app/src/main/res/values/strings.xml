@@ -25,10 +25,12 @@
 
     <!-- Estados -->
     <string name="state_error_tag_network">Sem conexão</string>
+    <string name="state_error_tag_rate_limit">Muitas buscas seguidas</string>
     <string name="state_error_tag_server">Servidor indisponível</string>
     <string name="state_error_tag_unknown">Algo deu errado</string>
     <string name="state_error_title">Não foi possível carregar as séries</string>
     <string name="state_error_body_network">Verifique sua internet e tente de novo.</string>
+    <string name="state_error_body_rate_limit">O TVmaze limita quantas buscas cada aparelho faz em poucos segundos. Espere um instante e tente de novo.</string>
     <string name="state_error_body_server">O TVmaze não respondeu como esperado. Tente de novo em instantes.</string>
     <string name="state_error_body_unknown">Tente de novo em instantes.</string>
     <string name="state_retry">Tentar novamente</string>

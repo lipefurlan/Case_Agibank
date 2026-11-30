@@ -67,8 +67,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.felipe.tvshows.BuildConfig
 import com.felipe.tvshows.R
-import com.felipe.tvshows.domain.model.ErrorKind
 import com.felipe.tvshows.domain.model.Show
+import com.felipe.tvshows.presentation.components.ErrorStateMessage
 import com.felipe.tvshows.presentation.components.HairlineProgress
 import com.felipe.tvshows.presentation.components.POSTER_RATIO
 import com.felipe.tvshows.presentation.components.RevealText
@@ -147,25 +147,10 @@ fun ShowListScreen(
         // `when` sobre a sealed interface: o compilador garante que os 4 estados foram tratados.
         when (state) {
             ShowListUiState.Loading -> LoadingGrid()
-            is ShowListUiState.Error -> StateMessage(
-                tag = stringResource(
-                    when (state.kind) {
-                        ErrorKind.NETWORK -> R.string.state_error_tag_network
-                        ErrorKind.SERVER -> R.string.state_error_tag_server
-                        ErrorKind.UNKNOWN -> R.string.state_error_tag_unknown
-                    },
-                ),
+            is ShowListUiState.Error -> ErrorStateMessage(
+                kind = state.kind,
                 title = stringResource(R.string.state_error_title),
-                body = stringResource(
-                    when (state.kind) {
-                        ErrorKind.NETWORK -> R.string.state_error_body_network
-                        ErrorKind.SERVER -> R.string.state_error_body_server
-                        ErrorKind.UNKNOWN -> R.string.state_error_body_unknown
-                    },
-                ),
-                actionText = stringResource(R.string.state_retry),
-                onAction = onRetry,
-                isError = true,
+                onRetry = onRetry,
             )
             ShowListUiState.Empty -> StateMessage(
                 tag = stringResource(R.string.state_empty_tag),

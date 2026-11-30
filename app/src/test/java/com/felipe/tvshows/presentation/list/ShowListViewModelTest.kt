@@ -16,6 +16,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import okhttp3.ResponseBody.Companion.toResponseBody
+import retrofit2.HttpException
+import retrofit2.Response
 import java.io.IOException
 
 /**
@@ -67,13 +70,39 @@ class ShowListViewModelTest {
     }
 
     @Test
-    fun `ler o estado varias vezes nao refaz a chamada (simula rotacao)`() = runTest {
+    fun `ler o estado varias vezes nao refaz a chamada`() = runTest {
         coEvery { repository.searchShows(any()) } returns listOf(show())
 
         val viewModel = viewModel()
-        // Na rotação a tela nova só volta a ler o StateFlow do mesmo ViewModel.
+        // Na rotação o Fragment novo recebe o MESMO ViewModel (ViewModelStore) e só volta a ler
+        // o StateFlow. Este teste cobre essa parte: ler o estado não dispara outra busca.
+        // Ele não recria Fragment nem Activity; isso está no teste manual 2 do README.
         repeat(3) { viewModel.uiState.value }
 
         coVerify(exactly = 1) { repository.searchShows(any()) }
+    }
+
+    @Test
+    fun `HTTP 429 emite Error de limite de chamadas`() = runTest {
+        val tooMany = HttpException(Response.error<Any>(429, "".toResponseBody()))
+        coEvery { repository.searchShows(any()) } throws tooMany
+
+        assertEquals(ShowListUiState.Error(ErrorKind.RATE_LIMIT), viewModel().uiState.value)
+    }
+
+    @Test
+    fun `carrossel e Top 10 so carregam depois do sucesso da busca`() = runTest {
+        coEvery { repository.searchShows(any()) } throws IOException("sem rede")
+
+        viewModel()
+        coVerify(exactly = 0) { repository.getFavorites(any()) }
+        coVerify(exactly = 0) { repository.getAiringThisWeek() }
+
+        coEvery { repository.searchShows(any()) } returns listOf(show())
+        val viewModel = viewModel()
+        viewModel.retry() // um segundo sucesso não repete os extras
+
+        coVerify(exactly = 1) { repository.getFavorites(any()) }
+        coVerify(exactly = 1) { repository.getAiringThisWeek() }
     }
 }

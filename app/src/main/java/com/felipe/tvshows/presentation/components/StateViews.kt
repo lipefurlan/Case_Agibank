@@ -28,7 +28,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.felipe.tvshows.R
+import com.felipe.tvshows.domain.model.ErrorKind
 import com.felipe.tvshows.presentation.theme.Series
 
 /**
@@ -68,6 +71,34 @@ fun StateMessage(
             style = if (isError) PillStyle.Solid else PillStyle.Outline,
         )
     }
+}
+
+/**
+ * Estado de erro usado pela lista e pelo detalhe. Um único `when` escolhe a etiqueta
+ * e o texto para cada [ErrorKind], então as duas telas explicam o erro do mesmo jeito.
+ */
+@Composable
+fun ErrorStateMessage(
+    kind: ErrorKind,
+    title: String,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val (tag, body) = when (kind) {
+        ErrorKind.NETWORK -> R.string.state_error_tag_network to R.string.state_error_body_network
+        ErrorKind.RATE_LIMIT -> R.string.state_error_tag_rate_limit to R.string.state_error_body_rate_limit
+        ErrorKind.SERVER -> R.string.state_error_tag_server to R.string.state_error_body_server
+        ErrorKind.UNKNOWN -> R.string.state_error_tag_unknown to R.string.state_error_body_unknown
+    }
+    StateMessage(
+        tag = stringResource(tag),
+        title = title,
+        body = stringResource(body),
+        actionText = stringResource(R.string.state_retry),
+        onAction = onRetry,
+        isError = true,
+        modifier = modifier,
+    )
 }
 
 /** Opacidade que pisca 1 → 0.2 → 1 (bolinha de "ao vivo" / erro). */

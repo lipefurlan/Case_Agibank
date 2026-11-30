@@ -166,7 +166,7 @@ O caminho de um toque, do começo ao fim:
 4. O caso de uso chama o `ShowRepository` (uma **interface**, do domínio).
 5. O `ShowRepositoryImpl` (da camada data) chama o `TvMazeApi` (Retrofit), recebe os DTOs, converte para `Show` com o mapper e guarda no cache.
 6. O ViewModel publica `Success(lista)` no `StateFlow`. O Compose redesenha a tela.
-7. Erros técnicos (`IOException`, `HttpException`) viram um `ErrorKind` (rede, servidor, desconhecido) em `util/ErrorMapping.kt`, e a tela escolhe a mensagem.
+7. Erros técnicos (`IOException`, `HttpException`) viram um `ErrorKind` (rede, limite de chamadas do TVmaze com HTTP 429, servidor, desconhecido) em `util/ErrorMapping.kt`, e a tela escolhe a mensagem.
 
 **Por que uma interface para o repositório?** O domínio diz *o que* precisa ("me dê as séries"), a camada data diz *como* (Retrofit, cache). Nos testes o ViewModel recebe um repositório falso (MockK) e não depende de internet.
 
@@ -233,7 +233,7 @@ Separado de `Success` de propósito: uma lista vazia precisa de uma mensagem ("N
 
 <img src="docs/estados/error.png" width="280" alt="Lista com erro de conexão e botão Tentar novamente">
 
-`Error(kind)` diz o tipo do problema (`ErrorKind`: rede, servidor ou desconhecido), e a tela escolhe a mensagem. O botão "Tentar novamente" chama `retry()`, que volta para `Loading`. Dá para ver com o celular em modo avião (é o teste manual 1).
+`Error(kind)` diz o tipo do problema (`ErrorKind`: rede, limite de chamadas (HTTP 429), servidor ou desconhecido), e a função `ErrorStateMessage`, usada pela lista e pelo detalhe, escolhe a mensagem. O botão "Tentar novamente" chama `retry()`, que volta para `Loading`. Dá para ver com o celular em modo avião (é o teste manual 1).
 </details>
 
 Como é uma `sealed interface`, o `when` da tela é obrigado a tratar os 4 casos: esquecer o `Error` vira erro de compilação. O `ShowListViewModelTest` cobre os caminhos até `Success`, `Empty` e `Error`.
