@@ -6,7 +6,7 @@ e mostra o detalhe de cada uma. Case técnico de Felipe Furlan para a vaga de De
 
 <a href="docs/video/arquitetura.mp4"><img src="docs/video/capa.jpg" width="720" alt="Vídeo da arquitetura: clique para assistir"></a>
 
-> 🎬 **Vídeo da arquitetura** (2 min, em português, com narração; clique na imagem para assistir): camadas, MVVM e os 4 estados da tela, cache, Fragments, de onde vem o "Assistir em…", a IA com backend, os testes e trechos dos testes manuais gravados no celular.
+**Sobre mim.** Sou Felipe Furlan, estudante de Engenharia de Computação na Facamp e estagiário na Motorola. As 5 séries do carrossel no topo da lista (Silo, Severance, Ted Lasso, Nocturne e Dark) são as minhas favoritas: um jeito de deixar um pouco de mim no app. [LinkedIn](https://www.linkedin.com/in/felipe-furlan-/)
 
 | Pasta | O que é |
 | --- | --- |
@@ -423,7 +423,6 @@ O planejamento foi feito num quadro com as três colunas pedidas: **A fazer**, *
 
 | Cartão | Pronto quando |
 |---|---|
-| Crashlytics (opcional) | preparado e documentado em [Crashlytics](#crashlytics-preparado-não-ativado); falta ligar o Firebase |
 | IA personalizada | um formulário de gosto (gêneros que curto e que não curto, salvos no DataStore) vai junto no pedido, e a opinião da IA leva isso em conta |
 | IA lê as reviews | o backend coloca as reviews da série no prompt, e o rodapé da opinião passa a dizer em quantas ela se baseou |
 | Recomendações pelas reviews | a lista recomenda séries com base nas reviews dos usuários (as mais bem avaliadas e parecidas com as que você curtiu) |
@@ -462,6 +461,8 @@ O planejamento foi feito num quadro com as três colunas pedidas: **A fazer**, *
 
 ## Extras: IA e reviews
 
+Este extra aproveita o que aprendi num case anterior (backend Spring guardando a chave da IA). Ele ganha mais sentido quando as recomendações pelas reviews, que estão no Kanban, forem implementadas.
+
 ```
 App Android ──(X-Device-Id)──> Backend Spring Boot (Railway) ──> API do Claude
                                          │
@@ -487,12 +488,6 @@ backendUrl=                                    # vazio: esconde IA e reviews
 O `network_security_config.xml` libera http **apenas** para `10.0.2.2` e `localhost`; todo o resto exige https.
 
 Por que Spring Boot + Kotlin no backend: é o Spring que eu já uso no dia a dia, e Kotlin deixa a mesma linguagem do app ao servidor. Detalhes, contrato da API e deploy em [backend/README.md](backend/README.md).
-
-### Crashlytics (preparado, não ativado)
-Não está ligado para não exigir um projeto Firebase de quem for rodar o case. Para ativar:
-1. Criar o projeto no Firebase e baixar o `google-services.json` para `app/`.
-2. Adicionar os plugins `com.google.gms.google-services` e `com.google.firebase.crashlytics` e a dependência `firebase-crashlytics` (via `firebase-bom`).
-3. Opcional: registrar exceções não fatais no `ErrorMapping` com `Firebase.crashlytics.recordException(e)`.
 
 ---
 
