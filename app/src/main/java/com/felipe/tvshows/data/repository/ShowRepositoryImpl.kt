@@ -18,6 +18,7 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import com.felipe.tvshows.util.HTTP_TOO_MANY_REQUESTS
 import retrofit2.HttpException
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -119,7 +120,6 @@ class ShowRepositoryImpl(
     }
 
     private companion object {
-        const val HTTP_TOO_MANY_REQUESTS = 429
         const val MAX_RATE_LIMIT_RETRIES = 2
     }
 }

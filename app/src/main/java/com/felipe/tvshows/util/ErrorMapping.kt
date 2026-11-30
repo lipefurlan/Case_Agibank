@@ -19,4 +19,5 @@ fun Throwable.toErrorKind(): ErrorKind = when (this) {
     else -> ErrorKind.UNKNOWN
 }
 
-private const val HTTP_TOO_MANY_REQUESTS = 429
+/** HTTP 429 Too Many Requests: usado aqui, no retry do repositório e no backend. */
+internal const val HTTP_TOO_MANY_REQUESTS = 429

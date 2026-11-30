@@ -9,6 +9,7 @@ import com.felipe.tvshows.domain.repository.AiUnavailableException
 import com.felipe.tvshows.domain.repository.InsightRepository
 import com.felipe.tvshows.domain.repository.RateLimitedException
 import com.felipe.tvshows.domain.repository.ReviewRepository
+import com.felipe.tvshows.util.HTTP_TOO_MANY_REQUESTS
 import com.felipe.tvshows.util.HtmlSummary
 import retrofit2.HttpException
 
@@ -31,7 +32,7 @@ class InsightRepositoryImpl(
     } catch (e: HttpException) {
         // Traduz o código HTTP em erro de domínio: o ViewModel não precisa saber de HTTP.
         throw when (e.code()) {
-            429 -> RateLimitedException()
+            HTTP_TOO_MANY_REQUESTS -> RateLimitedException()
             503 -> AiUnavailableException()
             else -> e
         }
