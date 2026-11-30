@@ -6,7 +6,7 @@ e mostra o detalhe de cada uma. Case técnico de Felipe Furlan para a vaga de De
 
 <a href="docs/video/arquitetura.mp4"><img src="docs/video/capa.jpg" width="720" alt="Vídeo da arquitetura: clique para assistir"></a>
 
-> 🎬 **Vídeo da arquitetura** (2 min, em português, com narração; clique na imagem para assistir): camadas, MVVM e os 4 estados da tela, cache, Fragments, de onde vem o "Assistir em…", a IA com backend, os testes e trechos dos testes manuais gravados no celular.
+**Sobre mim.** Sou Felipe Furlan, engenheiro de computação. Meu dia a dia é com APIs REST, Java no backend e Angular no front, e este case foi meu mergulho no Android moderno. As 5 séries do carrossel no topo da lista (Silo, Severance, Ted Lasso, Nocturne e Dark) são as minhas favoritas: um jeito de deixar um pouco de mim no app.
 
 | Pasta | O que é |
 | --- | --- |
