@@ -461,6 +461,8 @@ O planejamento foi feito num quadro com as três colunas pedidas: **A fazer**, *
 
 ## Extras: IA e reviews
 
+Este extra aproveita o que aprendi num case anterior (backend Spring guardando a chave da IA). Ele ganha mais sentido quando as recomendações pelas reviews, que estão no Kanban, forem implementadas.
+
 ```
 App Android ──(X-Device-Id)──> Backend Spring Boot (Railway) ──> API do Claude
                                          │
