@@ -54,13 +54,15 @@ class ShowDetailViewModel(
     )
     val reviews: StateFlow<ReviewsUiState> = _reviews.asStateFlow()
 
+    // Declarado ANTES do init: o Kotlin roda os inicializadores na ordem do arquivo. Se ficasse
+    // depois, o "= null" apagaria o Job que o init acabou de guardar, e o retry não o veria.
+    private var loadJob: Job? = null
+
     init {
         loadShow()
         loadExtras()
         if (reviewRepository.isEnabled) loadReviews()
     }
-
-    private var loadJob: Job? = null
 
     /** Toques repetidos em "Tentar novamente" não disparam uma segunda carga enquanto a primeira roda. */
     fun retry() {
